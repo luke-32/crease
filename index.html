@@ -1,0 +1,1495 @@
+<!doctype html>
+<!-- Built from src/ by build.py. Edit src/, not this file. -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crease: goalie mask stickers</title>
+<meta name="description" content="Design goalie mask stickers in 3D and print them flat at real size."><meta name="theme-color" content="#eaeff3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-480%20-546%20960%20960%22%3E%3Crect%20x%3D%22-480%22%20y%3D%22-546%22%20width%3D%22960%22%20height%3D%22960%22%20rx%3D%22220%22%20fill%3D%22%230b4da2%22/%3E%3Cpath%20fill%3D%22%23fff%22%20fill-rule%3D%22evenodd%22%20d%3D%22M0%20-357L69%20-352L129%20-335L189%20-302L239%20-255L274%20-200L289%20-150L291%20-115L299%20-105L320%20-92L323%20-55L317%2010L304%2068L293%2091L262%20105L218%20121L172%20143L122%20178L72%20209L39%20220L0%20225L-39%20220L-72%20209L-122%20178L-172%20143L-218%20121L-262%20105L-293%2091L-304%2068L-317%2010L-323%20-55L-320%20-92L-299%20-105L-291%20-115L-289%20-150L-274%20-200L-239%20-255L-189%20-302L-129%20-335L-69%20-352ZM0%20-77L89%20-75L127%20-69L138%20-53L133%20-20L123%2010L109%2033L74%2055L34%2075L0%2085L-34%2075L-74%2055L-109%2033L-123%2010L-133%20-20L-138%20-53L-127%20-69L-89%20-75Z%22/%3E%3C/svg%3E"><link rel="apple-touch-icon" href="icon.png">
+<style>
+/* Material Design 3 roles, seeded from rink blue (primary) and goal-line red (tertiary) */
+:root{--primary:#0b4da2;--on-primary:#fff;--primary-c:#d7e3ff;--on-primary-c:#001b3f;--secondary-c:#d9e4ee;--on-secondary-c:#101d28;--tertiary:#b3132b;--tertiary-c:#ffdad9;--error:#ba1a1a;
+--surface:#f7fafc;--sc-low:#f0f4f7;--sc:#eaeff3;--sc-high:#e3e9ee;--on-surface:#171c20;--on-var:#42494f;--outline:#72787e;--outline-var:#c2c8ce;--stage:#e7eff1;
+--num:"DIN Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;--ease:cubic-bezier(.2,0,0,1)}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{height:100%;margin:0}
+body{font:14px/20px "Avenir Next",Avenir,Roboto,"Segoe UI",sans-serif;color:var(--on-surface);background:var(--sc);display:grid;grid-template:64px minmax(0,1fr)/minmax(0,1.2fr) minmax(360px,1fr);gap:0 16px;padding:0 16px 16px;overflow:hidden}
+button,input{font:inherit;color:inherit}.i{width:24px;height:24px;fill:currentColor;flex:none}
+:focus-visible{outline:3px solid var(--tertiary);outline-offset:2px}
+header{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:0 4px 0 8px}h1{font:400 34px/1 var(--num);margin:6px auto 0 0}
+#saved{color:var(--on-var);font-size:13px;line-height:16px;padding:0 8px;text-align:right}#saved.bad{color:var(--error)}
+/* buttons: filled, tonal, outlined, text */
+.btn{position:relative;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:0;border-radius:20px;background:none;color:var(--primary);font-weight:600;white-space:nowrap;cursor:pointer;overflow:hidden}
+.btn .i{width:18px;height:18px}.btn::after,.pick::after,.card::after,.icon::after{content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}
+.btn:hover::after,.pick:hover::after,.card:hover::after,.icon:hover::after{opacity:.08}.btn:active::after,.pick:active::after,.card:active::after,.icon:active::after{opacity:.14}
+.filled{background:var(--primary);color:var(--on-primary);padding:0 24px 0 18px}.tonal{background:var(--secondary-c);color:var(--on-secondary-c)}.outlined{border:1px solid var(--outline)}.danger{color:var(--error)}
+.btn:disabled{background:none;color:rgba(23,28,32,.38);cursor:default;pointer-events:none}.filled:disabled,.tonal:disabled{background:rgba(23,28,32,.1)}
+.icon{position:relative;width:48px;height:48px;border:0;border-radius:50%;background:none;display:grid;place-items:center;cursor:pointer;flex:none}
+/* panes */
+#stage,#side{border-radius:28px;overflow:hidden;min-width:0;min-height:0}
+#stage{position:relative;background:var(--stage)}#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}#gl.place{cursor:crosshair}
+.foot{position:absolute;left:16px;right:16px;bottom:16px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;flex-wrap:wrap;pointer-events:none}#say{margin:0;color:var(--on-var);padding:6px 4px;max-width:44ch}
+.chip{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border:1px solid var(--outline-var);border-radius:8px;background:var(--surface);cursor:pointer;margin-left:auto}.chip:has(:checked){background:var(--secondary-c);border-color:transparent}
+#side{background:var(--surface);display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:4px;padding:12px 20px 12px 12px;min-height:76px}[data-screen=type] .bar{padding-left:24px}.bar>div{min-width:0;flex:1}
+#over{display:block;color:var(--on-var);font-size:12px;line-height:16px}#over:empty{display:none}
+#title,#name{font:400 30px/1.05 var(--num);margin:0;padding:4px 0 0;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#name{border:0;border-bottom:1px solid transparent;background:none;border-radius:0}#name:hover{border-color:var(--outline-var)}#name:focus{outline:0;border-bottom:2px solid var(--primary)}
+.scroll{overflow:auto;flex:1;min-height:0;padding:0 16px 16px}
+/* step 1: cards */
+.cards{display:grid;gap:12px;align-content:start}
+.card{position:relative;display:grid;grid-template-columns:132px 1fr 24px;gap:20px;align-items:center;text-align:left;padding:20px;border:0;border-radius:20px;background:var(--sc);cursor:pointer}
+.card svg:first-child{width:100%;height:auto}.card strong{display:block;font:400 26px/1.1 var(--num)}.card span span{color:var(--on-var)}
+.tip{margin:4px 8px;color:var(--on-var);max-width:60ch}
+/* step 2: lists */
+.list{list-style:none;margin:0;padding:0;display:grid;gap:4px}.list li{display:flex;align-items:center;gap:8px;background:var(--sc-low);border-radius:6px;padding-left:16px}.list li:first-child{border-radius:20px 20px 6px 6px}.list li:last-child{border-radius:6px 6px 20px 20px}.list li:only-child{border-radius:20px}
+.pick{position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:16px;min-height:72px;padding:8px 16px 8px 8px;border:0;border-radius:inherit;background:none;text-align:left;cursor:pointer}.pick>.i{color:var(--on-var)}
+.pic{width:56px;height:56px;object-fit:contain;flex:none;border-radius:8px}img.pic{background:#a9b8c1}.txt{flex:1;min-width:0;font-size:16px;line-height:24px;overflow-wrap:anywhere}
+.txt small,#fit{display:flex;align-items:center;gap:6px;font-size:13px;line-height:18px;color:var(--on-var)}.txt small::before,#fit::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+input[type=checkbox]{appearance:none;width:18px;height:18px;margin:0;border:2px solid var(--on-var);border-radius:3px;flex:none;cursor:pointer;position:relative}input[type=checkbox]:checked{border-color:var(--primary);background:var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M9 16.2 4.8 12l-1.6 1.6L9 19.4 21 7.4 19.6 6z'/%3E%3C/svg%3E") center/16px}
+li>input[type=checkbox]::after{content:"";position:absolute;inset:-13px}
+.under{padding:12px 16px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+/* step 3: sheet + controls */
+.facts{display:flex;gap:4px 16px;align-items:center;flex-wrap:wrap;padding:0 24px 12px}#dims{font:400 20px/18px var(--num);padding-top:3px}
+#flatwrap{position:relative;flex:1;min-height:160px;margin:0 16px;border-radius:16px;overflow:hidden;background:var(--sc-low)}#flat{position:absolute;inset:0;width:100%;height:100%;touch-action:none}#flatwrap.drop{outline:3px dashed var(--primary);outline-offset:-6px}
+.tools{padding:12px 24px 16px;display:grid;gap:8px;align-content:start;flex:none}.fixed{height:330px;overflow:auto}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.low{margin:0 -12px}.low .btn{padding:0 12px}
+.note{margin:0;color:var(--error)}.note:empty{display:none}#empty{color:var(--on-var)}
+.sl{display:grid;grid-template-columns:52px 1fr 60px;gap:12px;align-items:center}output{font:400 18px/1 var(--num);text-align:right;padding-top:3px}
+input[type=range]{appearance:none;width:100%;height:36px;margin:0;background:none;cursor:pointer;--x:calc(2px + var(--p,0)*(100% - 4px))}
+input[type=range]::-webkit-slider-runnable-track{height:16px;border-radius:8px;background:linear-gradient(90deg,var(--primary) calc(var(--x) - 8px),transparent 0 calc(var(--x) + 8px),var(--secondary-c) 0)}
+input[type=range]::-moz-range-track{height:16px;border-radius:8px;background:linear-gradient(90deg,var(--primary) calc(var(--x) - 8px),transparent 0 calc(var(--x) + 8px),var(--secondary-c) 0)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:4px;height:32px;margin-top:-8px;border-radius:2px;background:var(--primary)}input[type=range]::-moz-range-thumb{width:4px;height:32px;border:0;border-radius:2px;background:var(--primary)}
+input[type=range]:disabled{opacity:.38;filter:grayscale(1);cursor:default}
+.sw{display:flex;align-items:center;gap:16px;cursor:pointer;font-size:16px;line-height:22px}.sw span{flex:1}.sw small{display:block;font-size:13px;line-height:18px;color:var(--on-var)}
+.sw input[type=checkbox]{width:52px;height:32px;border-radius:16px;border:2px solid var(--outline);background:var(--sc-high)}.sw input::before{content:"";position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--outline);transition:.2s var(--ease)}.sw input[type=checkbox]:checked{background:var(--primary);border-color:var(--primary)}.sw input:checked::before{left:22px;top:2px;width:24px;height:24px;background:#fff}
+.base{display:inline-flex;align-items:center;gap:8px;margin-left:auto;cursor:pointer}input[type=color]:disabled{opacity:.3;cursor:default}input[type=color]{appearance:none;width:40px;height:40px;padding:0;border:0;background:none;cursor:pointer}input[type=color]::-webkit-color-swatch-wrapper{padding:4px}input[type=color]::-webkit-color-swatch{border:1px solid var(--outline);border-radius:50%}
+.file{position:absolute;opacity:0;pointer-events:none}.file:focus-visible+label{outline:3px solid var(--tertiary);outline-offset:2px}
+@media(max-width:720px){body{display:block;overflow:auto;padding:0 8px 8px}header{height:64px;position:relative}h1{margin-top:0}header .btn{padding:0 12px}header .filled .i{display:none}#saved{position:absolute;left:8px;bottom:0;padding:0;font-size:12px}#stage{height:44vh;margin-bottom:8px}#side{min-height:calc(56vh - 80px)}#flatwrap{flex:none;height:44vh}.fixed{height:auto}.card{grid-template-columns:96px 1fr 24px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body data-screen="type">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></symbol><symbol id="next" viewBox="0 0 24 24"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></symbol>
+<symbol id="i-add" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7zM5 18v2h14v-2z"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/></symbol></svg>
+<header><h1>Crease</h1><span id="saved" role="status"></span><button class="btn" id="svg">Save SVG</button><button class="btn filled" id="pdf"><svg class="i"><use href="#i-save"/></svg>Save print PDF</button></header>
+<main id="stage"><canvas id="gl" aria-label="3D mask. Drag to turn, scroll to zoom, click a part to open it."></canvas><div class="foot"><p id="say" aria-live="polite"></p><label class="chip" id="heat" data-on="parts detail"><input type="checkbox"> Show stretch</label></div></main>
+<section id="side" aria-label="Sticker setup">
+<div class="bar"><button class="icon" id="back" aria-label="Back" data-on="parts detail sheet image"><svg class="i"><use href="#i-back"/></svg></button><div><span id="over"></span><h2 id="title" data-on="type parts sheet image"></h2><input id="name" aria-label="Sticker name" maxlength="28" data-on="detail"></div></div>
+
+<div class="scroll cards" data-on="type">
+<button class="card" data-m="panels"><svg viewBox="-330 -365 660 600" aria-hidden="true"><path class="sil" fill="#0b4da2" fill-rule="evenodd"/><path d="M-160-330-70-75M160-330 70-75M-105-170Q0-140 105-170M-325-100Q-200-130-130-70M325-100Q200-130 130-70M-95 40-90 215M95 40 90 215" fill="none" stroke="#eaeff3" stroke-width="16"/></svg><span><strong>Separate panels</strong><span>One image per part. Print only the parts you want.</span></span><svg class="i"><use href="#next"/></svg></button>
+<button class="card" data-m="full"><svg viewBox="-330 -365 660 600" aria-hidden="true"><path class="sil" fill="#b3132b" fill-rule="evenodd"/></svg><span><strong>Full mask</strong><span>One design across the whole mask, made of as many images as you like.</span></span><svg class="i"><use href="#next"/></svg></button><button class="btn danger" id="fresh" hidden style="justify-self:start">Start over</button><p class="tip">This is a test mask, not a measured one. Try your stickers on paper, but don’t cut vinyl from it yet. Your images and designs stay in this browser.</p></div>
+
+<div class="scroll" data-on="parts"><ul class="list" id="parts"></ul></div>
+<div class="under" data-on="parts"><button class="btn tonal" id="add"><svg class="i"><use href="#i-add"/></svg>Add sticker</button><label class="chip"><input type="checkbox" id="trimall"> Cut around artwork</label><label class="chip" style="margin:0"><input type="checkbox" id="seeall"> Transparent base</label></div>
+
+<div class="facts" data-on="detail"><span id="dims"></span><span id="fit"></span></div>
+<div id="flatwrap" data-on="detail sheet image"><canvas id="flat" aria-label="Flat sticker. Drag the artwork, scroll to resize it, drag the handles to change it."></canvas></div>
+
+<div class="tools" data-on="detail"><p id="warn" class="note" aria-live="polite"></p>
+<div class="row"><input class="file" type="file" id="file" accept="image/png,image/jpeg,image/svg+xml,image/webp"><label class="btn filled" for="file"><svg class="i"><use href="#i-up"/></svg>Upload image</label><button class="btn tonal" id="fill">Fill sticker</button><div class="base"><label class="chip"><input type="checkbox" id="see"> Transparent</label><label class="base">Base <input type="color" id="color"></label></div></div>
+<label class="sw"><span>Cut around artwork<small>The cut line follows the image, not the whole part.</small></span><input type="checkbox" id="trim" role="switch"></label>
+<div><div class="sl" id="marginrow" hidden><label for="margin">Margin</label><input type="range" id="margin" min="0" max="10" step="0.5"><output id="margino"></output></div><div class="sl"><label for="area">Sticker</label><input type="range" id="area" min="30" max="300" step="1"><output id="areao"></output></div>
+<div class="sl"><label for="size">Image</label><input type="range" id="size" min="5" max="500" step="1"><output id="sizeo"></output></div>
+<div class="sl"><label for="rot">Rotate</label><input type="range" id="rot" min="-180" max="180" step="1"><output id="roto"></output></div></div>
+<div class="row low"><button class="btn" id="flip">Flip image</button><button class="btn" id="clear">Remove image</button><button class="btn" id="move">Move on mask</button><button class="btn" id="mirror">Copy to other side</button><button class="btn" id="reset">Reset cut line</button><button class="btn danger" id="del">Delete sticker</button></div></div>
+
+<div class="tools fixed" data-on="sheet"><div class="row"><input class="file" type="file" id="files" multiple accept="image/png,image/jpeg,image/svg+xml,image/webp"><label class="btn filled" for="files"><svg class="i"><use href="#i-add"/></svg>Add images</label><label class="chip" style="margin:0"><input type="checkbox" id="fseams" checked> Print seams</label><div class="base"><label class="chip"><input type="checkbox" id="fsee"> Transparent</label><label class="base">Base <input type="color" id="fcolor"></label></div></div><label class="sw"><span>Cut around artwork<small>Each image becomes its own sticker. Red lines show the cuts.</small></span><input type="checkbox" id="ftrim" role="switch"></label><div class="sl" id="fmarginrow" hidden><label for="fmargin">Margin</label><input type="range" id="fmargin" min="0" max="10" step="0.5"><output id="fmargino"></output></div><p id="empty" class="note" aria-live="polite"></p><ul class="list" id="layers"></ul></div>
+
+<div class="tools fixed" data-on="image"><label class="sw"><span>True on mask<small id="fnote" aria-live="polite"></small></span><input type="checkbox" id="fstick" role="switch"></label><p id="fwarn" class="note" aria-live="polite"></p>
+<div class="row"><button class="btn tonal" id="fmove">Place on mask</button><button class="btn tonal" id="fcover">Cover mask</button></div>
+<div><div class="sl"><label for="fsize">Image</label><input type="range" id="fsize" min="5" max="1500" step="1"><output id="fsizeo"></output></div>
+<div class="sl"><label for="frot">Rotate</label><input type="range" id="frot" min="-180" max="180" step="1"><output id="froto"></output></div></div>
+<div class="row low"><button class="btn" id="fflip">Flip</button><button class="btn" id="fmirror">Copy to other side</button><button class="btn" id="fup">Bring forward</button><button class="btn" id="fdown">Send back</button><button class="btn danger" id="fdel">Delete image</button></div></div>
+</section>
+<script>
+'use strict';
+const M = {traced: {}, masks: {}, flatten: {}, view3d: {}, decal: {}, fullmask: {}, contour: {}, exporter: {}, store: {}, fullui: {}, app: {}};
+// traced.js
+(() => {
+// Mask rebuilt from straight-on side + front views (same scale) and a top view.
+// All tables are in reference pixels: side view = [px, py] with the face to the left, front view = [half width, py].
+// MM sets the real size. It is an assumption (shell about 300 mm tall) until a real mask is measured.
+const cubeSphere = (...a) => M.masks.cubeSphere(...a);
+const clip = (...a) => M.masks.clip(...a);
+const MM = .97, X0 = 790, Y0 = 848;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const g = (d, w) => Math.exp(-(d * d) / (w * w));
+const toMM = (x, py, px) => [x * MM, (Y0 - py) * MM, (X0 - px) * MM], fromMM = p => [p[0] / MM, Y0 - p[1] / MM, X0 - p[2] / MM];
+
+function curve(rows) { // monotone cubic through [t, value] rows: smooth, never overshoots
+  const n = rows.length, h = [], s = [], m = [];
+  for (let i = 0; i < n - 1; i++) { h[i] = rows[i + 1][0] - rows[i][0]; s[i] = (rows[i + 1][1] - rows[i][1]) / h[i]; }
+  m[0] = s[0]; m[n - 1] = s[n - 2];
+  for (let i = 1; i < n - 1; i++) m[i] = s[i - 1] * s[i] <= 0 ? 0 : 3 * (h[i - 1] + h[i]) / ((2 * h[i] + h[i - 1]) / s[i - 1] + (h[i] + 2 * h[i - 1]) / s[i]);
+  const exact = t => {
+    if (t <= rows[0][0]) return rows[0][1]; if (t >= rows[n - 1][0]) return rows[n - 1][1];
+    let i = 0; while (t > rows[i + 1][0]) i++; const u = (t - rows[i][0]) / h[i], v = 1 - u;
+    return rows[i][1] * (1 + 2 * u) * v * v + m[i] * h[i] * u * v * v + rows[i + 1][1] * u * u * (3 - 2 * u) - m[i + 1] * h[i] * u * u * v;
+  };
+  const a = rows[0][0], N = Math.ceil((rows[n - 1][0] - a) * 8), T = Float64Array.from({ length: N + 2 }, (_, i) => exact(a + i / 8)); // table: called millions of times
+  return t => { const u = clamp((t - a) * 8, 0, N), i = u | 0; return T[i] + (T[i + 1] - T[i]) * (u - i); };
+}
+// centre line of the face, side view: py -> px
+const FACE = curve([[697, 790], [698, 780], [700, 765], [705, 750], [710, 739], [720, 724], [730, 712], [740, 703], [750, 696], [760, 692], [770, 689], [780, 687], [790, 685], [800, 683], [812, 683], [870, 685], [905, 689], [920, 690.5], [932, 690], [945, 691.5], [962, 693], [980, 693], [992, 692], [1000, 691], [1008, 690]]);
+// half width, front view, without the ear step
+const WIDTH = curve([[696.5, 0], [698, 15], [700, 22], [705, 32], [710, 40], [720, 52], [730, 62], [740, 70], [750, 76], [760, 81], [770, 85], [780, 88], [800, 91], [820, 92], [840, 92], [860, 91.5], [880, 89], [895, 86], [908, 80], [920, 69], [935, 59], [951, 49.5], [968, 41], [983, 33], [993, 26], [1003, 17], [1012, 13]]);
+// how far back each level reaches its full width
+const DEEP = curve([[900, 844], [912, 832], [920, 820], [935, 800], [951, 780], [968, 760], [983, 740], [993, 720], [1003, 702], [1010, 698]]);
+const EAR = curve([[781, 0], [785, 8], [790, 9.5], [800, 9], [820, 7.5], [840, 5.5], [860, 3.5], [880, 2], [905, 0]]);
+const ROUND = curve([[700, 1.65], [718, 1.55], [745, 1.8], [768, 2.05], [815, 1.8], [870, 1.75], [915, 2], [960, 2.3]]);
+// shell outline in the side view (the front is left open: the surface itself ends there)
+const SIDE = [[560, 600], [864, 600], [865, 701], [866, 730], [868, 765], [869, 781], [874, 785], [882, 791], [887, 799], [887.5, 815], [886, 842], [884, 868], [880, 890], [877, 902], [872, 909], [862, 912.5], [848, 914], [834, 917], [820, 922], [800, 936], [780, 952], [760, 968], [750, 976], [738, 984], [720, 993], [700, 1002.5], [690, 1006.5], [560, 1012]];
+// face opening: near the middle from the front view [half width, py], at the sides from the side view [px, py]
+const OPEN_FRONT = [[0, 808], [20, 808.5], [40, 810]], OPEN_SIDE = [[735, 815], [748, 820], [757, 828], [760.5, 838], [760, 850], [756, 864], [749, 876], [738, 886], [725, 893]], OPEN_LOW = [[34, 901], [20, 908.5], [0, 912]];
+const HOLES = [[763, 723, 7], [828, 719, 7.6], [782, 763, 8], [829, 833, 8], [821, 872, 8], [750, 940, 8]], SLOT = [[826, 741], [826, 768], 3.6];
+
+const drop = (px, py) => 3.5 * smooth(800, 870, px) * smooth(730, 702, py); // the crown falls slightly towards the back
+function half(px, py) { // half width of the shell at a side-view position; -1 outside
+  py -= drop(px, py); if (py < 696.5) return -1;
+  const f = FACE(py), d = DEEP(py), w = WIDTH(py) + EAR(py) * smooth(745, 845, px); if (px >= d) return w; if (px <= f) return -1;
+  const p = ROUND(py); return w * Math.pow(1 - Math.pow((d - px) / (d - f), p), 1 / p);
+}
+const seg = (x, y, [ax, ay], [bx, by]) => { const dx = bx - ax, dy = by - ay, t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy), 0, 1); return Math.hypot(x - ax - t * dx, y - ay - t * dy); };
+function relief(x, py, px) { // creases and hollows, in px along the surface normal
+  const ax = Math.abs(x); let o = 0;
+  o += 1.8 * g(ax, 11) * smooth(800, 770, py) * smooth(702, 725, py);                                                   // centre ridge
+  o += 4.5 * g(seg(px, py, [706, 742], [800, 722]), 8) * smooth(20, 40, ax);                    // brow ridge up to the crown
+  o -= 7 * g((px - 752) / 34, 1) * g((py - 758) / 13, 1) * smooth(35, 60, ax);                // hollow behind the brow
+  o += 3 * g(py - 779, 4) * smooth(700, 740, px);                                           // ledge above the cheek
+  o -= 4.5 * g(seg(px, py, [768, 893], [738, 948]), 9) * smooth(20, 40, ax);                    // hollow beside the chin
+  { const s = ((px - 790) * 47 + (py - 915) * 82) / 94.5; o += 3 * smooth(-7, 5, s) * smooth(26, 8, s) * smooth(780, 815, px); }                                         // jaw crease
+  o += 3 * g(seg(px, py, [722, 905], [718, 975]), 5);                                         // chin corner
+  return o;
+}
+function sdf(poly, x, y) { // > 0 inside
+  let d = Infinity, r = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    d = Math.min(d, seg(x, y, poly[j], poly[i])); const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) r = !r;
+  }
+  return r ? d : -d;
+}
+const round = pts => { // closed Catmull-Rom, so traced points do not show as corners
+  const n = pts.length, out = [];
+  pts.forEach((b, i) => { const a = pts[(i + n - 1) % n], c = pts[(i + 1) % n], d = pts[(i + 2) % n]; for (let k = 0; k < 3; k++) { const t = k / 3; out.push([0, 1].map(q => .5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t * t * t))); } });
+  return out;
+};
+const turn = (x, px) => Math.atan2(x, 850 - px) * 110; // unrolls the front so both views can be mixed
+const pxAt = (x, py) => { let a = FACE(py), b = 844; for (let i = 0; i < 30; i++) { const m = (a + b) / 2; half(m, py) < x ? a = m : b = m; } return b; };
+
+function buildTraced() {
+  // shell: shoot rays from inside until they leave the traced volume
+  const cs = cubeSphere(116), C = [0, 850, 800], out = { pos: [], idx: [] };
+  const inside = (x, py, px) => px < 925 && py < 1040 && Math.abs(x) < half(px, py);
+  const shoot = d => { // d: x, up, front
+    const at = r => [C[0] + d[0] * r, C[1] - d[1] * r, C[2] - d[2] * r]; let a = 0, b = 4;
+    while (b < 330 && inside(...at(b))) { a = b; b += 5; } for (let i = 0; i < 16; i++) { const m = (a + b) / 2; inside(...at(m)) ? a = m : b = m; }
+    const p = at(a), o = relief(...p); return p.map((v, k) => v + o * [d[0], -d[1], -d[2]][k]);
+  };
+  const raw = cs.pos.map(shoot);
+  for (let pass = 0; pass < 2; pass++) { // split long edges, mainly on the jaw where rays graze the surface
+    const mid = new Map(), tris = [];
+    const M = (i, j) => { const k = Math.min(i, j) * 1e6 + Math.max(i, j); if (!mid.has(k)) { let v = -1; if (Math.hypot(...raw[i].map((c, a) => c - raw[j][a])) > 4.6) { const d = cs.pos[i].map((c, a) => c + cs.pos[j][a]), l = Math.hypot(...d); v = raw.length; cs.pos.push(d.map(c => c / l)); raw.push(shoot(cs.pos[v])); } mid.set(k, v); } return mid.get(k); };
+    for (const [a, b, c] of cs.idx) {
+      const m = [M(a, b), M(b, c), M(c, a)], n = m.filter(v => v >= 0).length;
+      if (!n) tris.push([a, b, c]); else if (n === 3) tris.push([a, m[0], m[2]], [m[0], b, m[1]], [m[2], m[1], c], m);
+      else { const r = n === 1 ? m.findIndex(v => v >= 0) : (m.findIndex(v => v < 0) + 1) % 3, q = [a, b, c], A = q[r], B = q[(r + 1) % 3], C2 = q[(r + 2) % 3], p = m[r], s = m[(r + 1) % 3];
+        if (n === 1) tris.push([A, p, C2], [p, B, C2]); else tris.push([p, B, s], [A, p, s], [A, s, C2]); }
+    }
+    cs.idx = tris;
+  }
+  const right = [...OPEN_FRONT.map(([x, y]) => [turn(x, pxAt(x, y)), y]), ...OPEN_SIDE.map(([px, y]) => [turn(half(px, y), px), y]), ...OPEN_LOW.map(([x, y]) => [turn(x, pxAt(x, y)), y])];
+  const open = round([...right, ...right.slice(1, -1).reverse().map(([a, y]) => [-a, y])]);
+  // vents are drilled along the surface normal
+  const drill = (x, py, px) => { const e = 1.5, n = [1, -(half(px, py + e) - half(px, py - e)) / (2 * e), -(half(px + e, py) - half(px - e, py)) / (2 * e)], l = Math.hypot(...n); return { c: [x, py, px], n: n.map(v => v / l) }; };
+  const holes = [...HOLES.map(([px, py, r]) => [drill(half(px, py), py, px), null, r]),
+    [drill(half(...SLOT[0]), SLOT[0][1], SLOT[0][0]), [half(...SLOT[1]), SLOT[1][1], SLOT[1][0]], SLOT[2]]];
+  const holeDist = (p, [h, end, r]) => {
+    let v = p.map((q, i) => q - h.c[i]); const t = v[0] * h.n[0] + v[1] * h.n[1] + v[2] * h.n[2]; if (Math.abs(t) > 25) return 99; v = v.map((q, i) => q - h.n[i] * t);
+    if (end) { let e = end.map((q, i) => q - h.c[i]); const k = e[0] * h.n[0] + e[1] * h.n[1] + e[2] * h.n[2]; e = e.map((q, i) => q - h.n[i] * k); const s = clamp((v[0] * e[0] + v[1] * e[1] + v[2] * e[2]) / (e[0] ** 2 + e[1] ** 2 + e[2] ** 2), 0, 1); v = v.map((q, i) => q - e[i] * s); }
+    return Math.hypot(...v) - r;
+  };
+  const shell = ([x, py, px]) => {
+    if (px > 900) return -9; let f = sdf(SIDE, px, py); if (px < 785 && py > 790 && py < 930) f = Math.min(f, -sdf(open, turn(x, px), py));
+    const q = [Math.abs(x), py, px]; for (const h of holes) f = Math.min(f, holeDist(q, h)); return f;
+  };
+  clip(raw, cs.idx, shell, out); const parts = { v: out.pos.length, t: out.idx.length }; // everything after this is the back plate
+  // back plate: outline from the rear view, depth estimated (no side view of it exists)
+  const cb = cubeSphere(60), plate = cb.pos.map(d => { const r = Math.pow(Math.abs(d[0] / 82) ** 2.4 + Math.abs(d[1] / 92) ** 2.4 + Math.abs(d[2] / 64) ** 2.4, -1 / 2.4); return [d[0] * r, 797 - d[1] * r, 862 - d[2] * r]; });
+  clip(plate, cb.idx, ([x, py, px]) => { const v = Math.max(0, (py - 794) / 82); return Math.min(px - 872, (1 - Math.pow((x / 92) ** 4 + v ** 4, .25)) * 82); }, out);
+  return { pos: out.pos.map(p => toMM(...p)), idx: out.idx, shell: parts };
+}
+
+function tracedCage() { // bars traced in the front view, with depth from the side view
+  const P = [], I = [];
+  const bar = (ctrl, r = 2.1) => {
+    const n = ctrl.length, q = []; for (let i = 0; i < n - 1; i++) { const a = ctrl[Math.max(0, i - 1)], b = ctrl[i], c = ctrl[i + 1], d = ctrl[Math.min(n - 1, i + 2)]; for (let k = 0; k < 12; k++) { const t = k / 12; q.push([0, 1, 2].map(j => .5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t))); } } q.push(ctrl[n - 1]);
+    const pts = q.map(p => toMM(...p)), S = 10, base = P.length / 3;
+    pts.forEach((p, i) => {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], unit = v => { const l = Math.hypot(...v) || 1; return v.map(w => w / l); }, x3 = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      const t = unit(b.map((v, k) => v - a[k])), u = unit(x3(t, Math.abs(t[2]) > .9 ? [0, 1, 0] : [0, 0, 1])), w = x3(t, u);
+      for (let s = 0; s < S; s++) { const c = Math.cos(s / S * 6.28319) * r, e = Math.sin(s / S * 6.28319) * r; P.push(...p.map((v, k) => v + u[k] * c + w[k] * e)); }
+    });
+    for (let i = 0; i + 1 < pts.length; i++) for (let s = 0; s < S; s++) { const a = base + i * S + s, b = base + i * S + (s + 1) % S; I.push(a, b, a + S, b, b + S, a + S); }
+  };
+  const both = pts => bar([...pts.slice(1).reverse().map(([x, y, z]) => [-x, y, z]), ...pts]), pair = pts => { bar(pts); bar(pts.map(([x, y, z]) => [-x, y, z])); };
+  // [x from the front view, py, px from the side view]
+  both([[0, 784, 674], [25, 784.5, 678], [53, 786, 700], [78, 788, 745], [92, 790, 793]]);
+  pair([[92, 790, 793], [88, 838, 782], [84, 885, 772]]);
+  both([[0, 918, 686], [25, 914, 691], [52, 902, 718], [84, 885, 772]]);
+  both([[0, 809, 677], [30, 810, 679], [54, 817, 688], [70, 829, 703], [78, 846, 725], [84, 884, 771]]);
+  both([[0, 873, 672], [30, 867, 675], [55, 850, 688], [72, 825, 707], [86, 789, 735]]);
+  both([[0, 911, 690], [25, 906, 691], [52, 888, 703], [73, 858, 728], [84, 830, 747], [91, 790, 775]]);
+  both([[0, 878, 678], [20, 883, 684], [38, 892, 697], [50, 906, 720]]);
+  both([[0, 801, 679], [38, 801, 686], [46, 797, 690], [53, 786, 700]]);
+  pair([[4, 919, 690], [4, 870, 674], [4, 808, 675], [13, 784, 675]]);
+  return { pos: P, idx: I };
+}
+
+Object.assign(M.traced, { toMM, curve, buildTraced, tracedCage });
+})();
+// masks.js
+(() => {
+const { buildTraced, tracedCage } = M.traced;
+// Mesh helpers shared by the mask builders. Units: mm. +z = front, +y = up, +x = wearer's left.
+// A scanned mask can replace the traced one by returning the same {pos, idx} structure.
+
+function cubeSphere(N) {
+  const pos = [], idx = [], seen = new Map();
+  const add = d => {
+    const k = d.map(v => Math.round(v * 1e5)).join();
+    if (!seen.has(k)) { seen.set(k, pos.length); const l = Math.hypot(...d); pos.push(d.map(v => v / l)); }
+    return seen.get(k);
+  };
+  for (let ax = 0; ax < 3; ax++) for (const s of [-1, 1]) {
+    const g = [];
+    for (let i = 0; i <= N; i++) for (let j = 0; j <= N; j++) {
+      const d = [0, 0, 0]; d[ax] = s;
+      d[(ax + 1) % 3] = Math.tan((i / N - .5) * Math.PI / 2); d[(ax + 2) % 3] = Math.tan((j / N - .5) * Math.PI / 2);
+      g.push(add(d));
+    }
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+      const a = g[i * (N + 1) + j], b = g[(i + 1) * (N + 1) + j], c = g[(i + 1) * (N + 1) + j + 1], e = g[i * (N + 1) + j + 1];
+      if (s > 0) idx.push([a, b, c], [a, c, e]); else idx.push([a, c, b], [a, e, c]);
+    }
+  }
+  return { pos, idx };
+}
+
+// Cut a mesh along field = 0, keeping the positive side, with clean edges.
+function clip(pos, tris, field, out) {
+  const f = pos.map(p => { const v = field(p); return Math.abs(v) < .2 ? 0 : v; });
+  const vmap = new Map(), emap = new Map();
+  const V = i => { if (!vmap.has(i)) { vmap.set(i, out.pos.length); out.pos.push(pos[i]); } return vmap.get(i); };
+  const E = (i, j) => {
+    if (i > j) [i, j] = [j, i];
+    const k = i * 1e6 + j;
+    if (!emap.has(k)) {
+      const t = f[i] / (f[i] - f[j]);
+      emap.set(k, out.pos.length); out.pos.push(pos[i].map((v, a) => v + t * (pos[j][a] - v)));
+    }
+    return emap.get(k);
+  };
+  for (const t of tris) {
+    if (!t.some(i => f[i] > 0)) continue;
+    const poly = [];
+    for (let e = 0; e < 3; e++) {
+      const i = t[e], j = t[(e + 1) % 3];
+      if (f[i] >= 0) poly.push(V(i));
+      if (f[i] * f[j] < 0) poly.push(E(i, j));
+    }
+    for (let k = 1; k + 1 < poly.length; k++) out.idx.push([poly[0], poly[k], poly[k + 1]]);
+  }
+}
+
+function normals(pos, idx) {
+  const n = new Float32Array(pos.length);
+  for (let t = 0; t < idx.length; t += 3) {
+    const a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
+    const ux = pos[b] - pos[a], uy = pos[b + 1] - pos[a + 1], uz = pos[b + 2] - pos[a + 2];
+    const vx = pos[c] - pos[a], vy = pos[c + 1] - pos[a + 1], vz = pos[c + 2] - pos[a + 2];
+    const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
+    for (const i of [a, b, c]) { n[i] += x; n[i + 1] += y; n[i + 2] += z; }
+  }
+  for (let i = 0; i < n.length; i += 3) { const l = Math.hypot(n[i], n[i + 1], n[i + 2]) || 1; n[i] /= l; n[i + 1] /= l; n[i + 2] /= l; }
+  return n;
+}
+
+// Mesh edges used by one triangle only = the physical rim of the mask.
+function boundaryEdges(idx) {
+  const m = new Map();
+  for (let t = 0; t < idx.length; t += 3) for (let e = 0; e < 3; e++) {
+    const i = idx[t + e], j = idx[t + (e + 1) % 3], k = Math.min(i, j) * 1e6 + Math.max(i, j);
+    m.has(k) ? m.set(k, null) : m.set(k, [i, j]);
+  }
+  return [...m.values()].filter(Boolean);
+}
+
+function rim(pos, nor, edges, depth) {
+  const P = [], I = [];
+  for (const [i, j] of edges) {
+    const b = P.length / 3;
+    for (const [v, d] of [[i, 0], [j, 0], [j, depth], [i, depth]]) for (let a = 0; a < 3; a++) P.push(pos[v * 3 + a] - nor[v * 3 + a] * d);
+    I.push(b, b + 2, b + 1, b, b + 3, b + 2, b, b + 1, b + 2, b, b + 2, b + 3);
+  }
+  return { pos: P, idx: I };
+}
+
+// Closed loops of boundary vertices, longest first.
+function edgeRings(idx) {
+  const next = new Map(boundaryEdges(idx)), rings = [];
+  while (next.size) { const l = []; let v = next.keys().next().value; while (next.has(v)) { l.push(v); const w = next.get(v); next.delete(v); v = w; } rings.push(l); }
+  return rings.sort((a, b) => b.length - a.length);
+}
+
+// Triangles that close a vent, zipped as a strip from one end to the other (a fan would pinch the long slots).
+function bridge(pos, l) {
+  const out = [], n = l.length, at = i => [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]], far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), v = i => l[i % n];
+  const c = [0, 1, 2].map(k => l.reduce((s, i) => s + pos[i * 3 + k], 0) / n), end = l.reduce((b, w, i) => far(at(w), c) > far(at(l[b]), c) ? i : b, 0); let a = end, b = end + n;
+  while (b - a > 2) { if (a === end && b === end + n) { out.push(v(a + 1), v(a), v(b - 1)); a++; b--; } else if (far(at(v(a + 1)), at(v(b))) < far(at(v(b - 1)), at(v(a)))) { out.push(v(a + 1), v(a), v(b)); a++; } else { out.push(v(b), v(b - 1), v(a)); b--; } }
+  if (b - a === 2) out.push(v(a + 1), v(a), v(b)); return out;
+}
+
+// idx: the surface a sticker covers, vents closed, so stickers are solid. open: the physical shell with its vents, for 3D.
+function buildMask() {
+  const out = buildTraced(), pos = new Float32Array(out.pos.flat()), open = new Uint32Array(out.idx.flat()), nor = normals(pos, open);
+  const rings = edgeRings(open.subarray(0, out.shell.t * 3)), fill = rings.slice(2).flatMap(l => bridge(pos, l)); // the two longest are the face opening and the rear edge
+  const idx = new Uint32Array(open.length + fill.length); idx.set(open); idx.set(fill, open.length);
+  const key = (a, b, c) => [a, b, c].sort((x, y) => x - y).join(), closed = new Set(); for (let t = 0; t < fill.length; t += 3) closed.add(key(fill[t], fill[t + 1], fill[t + 2]));
+  return { pos, idx, open, fill, nor, rings, shell: out.shell, isVent: (a, b, c) => closed.has(key(a, b, c)), rim: rim(pos, nor, boundaryEdges(open), 4.5), cage: tracedCage() };
+}
+
+Object.assign(M.masks, { cubeSphere, clip, normals, boundaryEdges, edgeRings, buildMask });
+})();
+// flatten.js
+(() => {
+// Surface patch -> flat sheet, as close to "no stretching" as possible (ARAP parameterisation).
+// Works on any triangle mesh, so a scanned mask needs no changes here.
+// Flat coordinates are mm, x right, y DOWN, origin at the sticker's anchor, seen from outside.
+
+function adjacency(mesh) {
+  if (mesh.adj) return mesh.adj;
+  const n = mesh.pos.length / 3, idx = mesh.idx, start = new Uint32Array(n + 1);
+  for (const i of idx) start[i + 1]++;
+  for (let i = 0; i < n; i++) start[i + 1] += start[i];
+  const fill = start.slice(), list = new Uint32Array(idx.length);
+  for (let k = 0; k < idx.length; k++) list[fill[idx[k]]++] = (k / 3) | 0;
+  return (mesh.adj = { start, list });
+}
+
+function raycast(mesh, o, d) {
+  const { pos, idx } = mesh; let best = null;
+  for (let t = 0; t < idx.length; t += 3) {
+    const a = idx[t] * 3, b = idx[t + 1] * 3, c = idx[t + 2] * 3;
+    const e1x = pos[b] - pos[a], e1y = pos[b + 1] - pos[a + 1], e1z = pos[b + 2] - pos[a + 2];
+    const e2x = pos[c] - pos[a], e2y = pos[c + 1] - pos[a + 1], e2z = pos[c + 2] - pos[a + 2];
+    const px = d[1] * e2z - d[2] * e2y, py = d[2] * e2x - d[0] * e2z, pz = d[0] * e2y - d[1] * e2x;
+    const det = e1x * px + e1y * py + e1z * pz;
+    if (det < 1e-9) continue; // front faces only
+    const tx = o[0] - pos[a], ty = o[1] - pos[a + 1], tz = o[2] - pos[a + 2];
+    const u = (tx * px + ty * py + tz * pz) / det; if (u < 0 || u > 1) continue;
+    const qx = ty * e1z - tz * e1y, qy = tz * e1x - tx * e1z, qz = tx * e1y - ty * e1x;
+    const v = (d[0] * qx + d[1] * qy + d[2] * qz) / det; if (v < 0 || u + v > 1) continue;
+    const s = (e2x * qx + e2y * qy + e2z * qz) / det;
+    if (s > 0 && (!best || s < best.dist)) best = { dist: s, face: t / 3, bary: [1 - u - v, u, v], p: [o[0] + d[0] * s, o[1] + d[1] * s, o[2] + d[2] * s] };
+  }
+  return best;
+}
+
+const inside = (poly, x, y) => {
+  let r = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) r = !r;
+  }
+  return r;
+};
+const polyDist = (poly, x, y) => {
+  let m = Infinity;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [ax, ay] = poly[j], dx = poly[i][0] - ax, dy = poly[i][1] - ay;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1)));
+    m = Math.min(m, Math.hypot(x - ax - t * dx, y - ay - t * dy));
+  }
+  return m;
+};
+
+function geodesic(mesh, hit, radius) { // Dijkstra over mesh edges
+  const { pos, idx } = mesh, { start, list } = adjacency(mesh), dist = new Map(), heap = [];
+  const push = (d, v) => { let i = heap.push([d, v]) - 1; while (i) { const p = (i - 1) >> 1; if (heap[p][0] <= heap[i][0]) break; [heap[p], heap[i]] = [heap[i], heap[p]]; i = p; } };
+  const pop = () => {
+    const r = heap[0], l = heap.pop();
+    if (heap.length) { heap[0] = l; let i = 0; for (;;) { let c = 2 * i + 1; if (c >= heap.length) break; if (c + 1 < heap.length && heap[c + 1][0] < heap[c][0]) c++; if (heap[i][0] <= heap[c][0]) break; [heap[c], heap[i]] = [heap[i], heap[c]]; i = c; } }
+    return r;
+  };
+  for (let k = 0; k < 3; k++) { const v = idx[hit.face * 3 + k]; push(Math.hypot(...[0, 1, 2].map(a => pos[v * 3 + a] - hit.p[a])), v); }
+  while (heap.length) {
+    const [d, v] = pop(); if (dist.has(v)) continue; dist.set(v, d);
+    for (let s = start[v]; s < start[v + 1]; s++) for (let k = 0; k < 3; k++) {
+      const w = idx[list[s] * 3 + k]; if (dist.has(w)) continue;
+      const nd = d + Math.hypot(pos[w * 3] - pos[v * 3], pos[w * 3 + 1] - pos[v * 3 + 1], pos[w * 3 + 2] - pos[v * 3 + 2]);
+      if (nd < radius) push(nd, w);
+    }
+  }
+  return dist;
+}
+
+function patchFrom(mesh, faces, seedFace) { // keep the piece connected to the anchor, renumber
+  const { idx } = mesh, set = new Set(faces), { start, list } = adjacency(mesh), ok = new Set([seedFace]), q = [seedFace];
+  while (q.length) {
+    const f = q.pop();
+    for (let e = 0; e < 3; e++) { // cross shared edges only
+      const a = idx[f * 3 + e], b = idx[f * 3 + (e + 1) % 3];
+      for (let s = start[a]; s < start[a + 1]; s++) {
+        const g = list[s]; if (ok.has(g) || !set.has(g)) continue;
+        if (idx[g * 3] === b || idx[g * 3 + 1] === b || idx[g * 3 + 2] === b) { ok.add(g); q.push(g); }
+      }
+    }
+  }
+  const map = new Map(), verts = [], tri = [];
+  for (const f of ok) for (let k = 0; k < 3; k++) { const v = idx[f * 3 + k]; if (!map.has(v)) { map.set(v, verts.length); verts.push(v); } tri.push(map.get(v)); }
+  return { verts, tri, faces: [...ok], map };
+}
+
+// Exact solver for the flattening equations: band ordering (reverse Cuthill-McKee) + Cholesky.
+// The matrix never changes during the iterations, so it is factored once and reused.
+function factor(n, E, I, J, W, diag) {
+  const deg = new Uint32Array(n + 1); for (let k = 0; k < E; k++) { deg[I[k] + 1]++; deg[J[k] + 1]++; } for (let i = 0; i < n; i++) deg[i + 1] += deg[i];
+  const at = deg.slice(), nb = new Uint32Array(2 * E); for (let k = 0; k < E; k++) { nb[at[I[k]]++] = J[k]; nb[at[J[k]]++] = I[k]; }
+  const bfs = s => { const seen = new Uint8Array(n), o = [s]; seen[s] = 1; for (let h = 0; h < o.length; h++) { const v = o[h], c = []; for (let q = deg[v]; q < deg[v + 1]; q++) if (!seen[nb[q]]) { seen[nb[q]] = 1; c.push(nb[q]); } c.sort((a, b) => deg[a + 1] - deg[a] - deg[b + 1] + deg[b]); for (const w of c) o.push(w); } return o; };
+  let ord = bfs(0); ord = bfs(ord[n - 1]); ord = bfs(ord[n - 1]).reverse();
+  const pos = new Uint32Array(n); ord.forEach((v, i) => pos[v] = i);
+  const first = Uint32Array.from({ length: n }, (_, i) => i); for (let k = 0; k < E; k++) { const a = pos[I[k]], b = pos[J[k]], hi = Math.max(a, b), lo = Math.min(a, b); if (lo < first[hi]) first[hi] = lo; }
+  const row = new Float64Array(n); let size = 0; for (let i = 0; i < n; i++) { row[i] = size - first[i]; size += i - first[i] + 1; } // entry (i, j) lives at row[i] + j
+  const L = new Float64Array(size); for (let i = 0; i < n; i++) L[row[i] + i] = diag[ord[i]] * (ord[i] === 0 ? 2 : 1);
+  for (let k = 0; k < E; k++) { const a = pos[I[k]], b = pos[J[k]]; L[row[Math.max(a, b)] + Math.min(a, b)] -= W[k]; }
+  for (let i = 0; i < n; i++) { const ri = row[i], fi = first[i];
+    for (let j = fi; j <= i; j++) { const rj = row[j]; let v = L[ri + j]; for (let k = Math.max(fi, first[j]); k < j; k++) v -= L[ri + k] * L[rj + k]; L[ri + j] = j < i ? v / L[rj + j] : Math.sqrt(Math.max(v, 1e-12)); } }
+  const y = new Float64Array(n);
+  return (x, b) => {
+    for (let i = 0; i < n; i++) { const ri = row[i]; let v = b[ord[i]]; for (let k = first[i]; k < i; k++) v -= L[ri + k] * y[k]; y[i] = v / L[ri + i]; }
+    for (let i = n - 1; i >= 0; i--) { const ri = row[i], v = (y[i] /= L[ri + i]); for (let k = first[i]; k < i; k++) y[k] -= L[ri + k] * v; }
+    let m = 0; for (let i = 0; i < n; i++) { m = Math.max(m, Math.abs(x[ord[i]] - y[i])); x[ord[i]] = y[i]; } return m; // largest move, mm
+  };
+}
+
+function arap(mesh, patch, uv, iters) {
+  const { pos } = mesh, { verts, tri } = patch, n = verts.length, T = tri.length / 3;
+  const X = new Float64Array(T * 4), W = new Float64Array(T * 3); // isometric 2D copy of each triangle, cot weights
+  for (let t = 0; t < T; t++) {
+    const [a, b, c] = [0, 1, 2].map(k => verts[tri[t * 3 + k]] * 3);
+    const e1 = [0, 1, 2].map(k => pos[b + k] - pos[a + k]), e2 = [0, 1, 2].map(k => pos[c + k] - pos[a + k]);
+    const l = Math.hypot(...e1) || 1e-6, dx = (e1[0] * e2[0] + e1[1] * e2[1] + e1[2] * e2[2]) / l;
+    const h = Math.sqrt(Math.max(1e-10, e2[0] ** 2 + e2[1] ** 2 + e2[2] ** 2 - dx * dx));
+    X.set([l, 0, dx, h], t * 4);
+    const cot = (ux, uy, vx, vy) => Math.max(.02, Math.min(20, (ux * vx + uy * vy) / Math.max(1e-9, Math.abs(ux * vy - uy * vx))));
+    W[t * 3] = cot(-dx, -h, l - dx, -h);     // edge 0-1, angle at 2
+    W[t * 3 + 1] = cot(l, 0, dx, h);         // edge 1-2, angle at 0
+    W[t * 3 + 2] = cot(-l, 0, dx - l, h);    // edge 2-0, angle at 1
+  }
+  const xk = (t, k) => k === 0 ? [0, 0] : k === 1 ? [X[t * 4], 0] : [X[t * 4 + 2], X[t * 4 + 3]];
+  const diag = new Float64Array(n), E = T * 3, I = new Uint32Array(E), J = new Uint32Array(E), DX = new Float64Array(E), DY = new Float64Array(E);
+  for (let t = 0; t < T; t++) for (let e = 0; e < 3; e++) {
+    const k = t * 3 + e, p = xk(t, e), q = xk(t, (e + 1) % 3);
+    I[k] = tri[k]; J[k] = tri[t * 3 + (e + 1) % 3]; DX[k] = p[0] - q[0]; DY[k] = p[1] - q[1];
+    diag[I[k]] += W[k]; diag[J[k]] += W[k];
+  }
+  const solve = factor(n, E, I, J, W, diag); // vertex 0 is softly pinned
+  const [U, V] = uv, bx = new Float64Array(n), by = new Float64Array(n);
+  for (let it = 0; it < iters; it++) {
+    bx.fill(0); by.fill(0);
+    for (let t = 0; t < T; t++) {
+      let a = 0, b = 0;
+      for (let k = t * 3; k < t * 3 + 3; k++) {
+        const ux = U[I[k]] - U[J[k]], uy = V[I[k]] - V[J[k]];
+        a += W[k] * (ux * DX[k] + uy * DY[k]); b += W[k] * (uy * DX[k] - ux * DY[k]);
+      }
+      const l = Math.hypot(a, b) || 1; a /= l; b /= l;
+      for (let k = t * 3; k < t * 3 + 3; k++) {
+        const gx = W[k] * (a * DX[k] - b * DY[k]), gy = W[k] * (b * DX[k] + a * DY[k]);
+        bx[I[k]] += gx; bx[J[k]] -= gx; by[I[k]] += gy; by[J[k]] -= gy;
+      }
+    }
+    bx[0] += U[0] * diag[0]; by[0] += V[0] * diag[0];
+    if (Math.max(solve(U, bx), solve(V, by)) < .01) break;
+  }
+  return X;
+}
+
+// Where the outline runs past the mask, the cut line follows the mask's own edge instead.
+// Returns closed loops in flat mm, and whether any mask edge is part of them.
+function cutLoops(patch, uv, outline) {
+  const n = uv.length / 2, f = new Float64Array(n), P = [], id = new Map(), next = new Map(), count = new Map();
+  for (let i = 0; i < n; i++) { const x = uv[i * 2], y = uv[i * 2 + 1], d = polyDist(outline, x, y); f[i] = d < .02 ? .02 : inside(outline, x, y) ? d : -d; }
+  const put = (k, x, y, on, ...src) => { if (!id.has(k)) { id.set(k, P.length); P.push([x, y, on, ...src]); } return id.get(k); };
+  const V = i => put(i, uv[i * 2], uv[i * 2 + 1], false, i, i, 0);
+  const E = (i, j) => { if (i > j) [i, j] = [j, i]; const t = f[i] / (f[i] - f[j]); return put(`${i}_${j}`, uv[i * 2] + t * (uv[j * 2] - uv[i * 2]), uv[i * 2 + 1] + t * (uv[j * 2 + 1] - uv[i * 2 + 1]), true, i, j, t); };
+  for (let t = 0; t < patch.tri.length; t += 3) {
+    const q = []; for (let e = 0; e < 3; e++) { const i = patch.tri[t + e], j = patch.tri[t + (e + 1) % 3]; if (f[i] > 0) q.push(V(i)); if (f[i] * f[j] < 0) q.push(E(i, j)); }
+    for (let k = 0; k < q.length; k++) { const a = q[k], b = q[(k + 1) % q.length], back = b * 1e6 + a; count.has(back) ? count.delete(back) : count.set(a * 1e6 + b, [a, b]); }
+  }
+  for (const [a, b] of count.values()) next.has(a) ? next.get(a).push(b) : next.set(a, [b]);
+  const loops = [], src = []; let edge = false; // src: where each loop point sits on the mesh [vertex, vertex, mix]
+  for (const a of next.keys()) while (next.get(a).length) {
+    const l = []; let v = a; do { l.push(P[v]); v = next.get(v)?.pop(); } while (v !== undefined && v !== a);
+    let A = 0; l.forEach((p, i) => { const q = l[(i + 1) % l.length]; A += p[0] * q[1] - q[0] * p[1]; });
+    if (Math.abs(A) < 8) continue; if (l.some(p => !p[2])) edge = true; loops.push(l.map(p => [p[0], p[1]])); src.push(l.map(p => p.slice(3)));
+  }
+  return { loops, edge, src };
+}
+
+function flatten(mesh, hit, outline, upHint = [0, 1, 0], quick = false) { // quick: rough but fast, for dragging
+  const { pos, idx } = mesh, f3 = hit.face * 3;
+  const P = v => [pos[v * 3], pos[v * 3 + 1], pos[v * 3 + 2]], sub = (a, b) => a.map((v, i) => v - b[i]);
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const unit = a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); };
+  const A = P(idx[f3]), B = P(idx[f3 + 1]), C = P(idx[f3 + 2]), nor = mesh.nor || null;
+  let N = unit(cross(sub(B, A), sub(C, A)));
+  if (nor) { // average normal nearby, not just the triangle that was hit
+    const near = geodesic(mesh, hit, 15); let q = N; for (const v of near.keys()) q = q.map((c, k) => c + nor[v * 3 + k]); N = unit(q);
+  }
+  if (Math.abs(dot(N, upHint)) > .95) upHint = [0, 0, -1];
+  const up = unit(upHint.map((v, i) => v - N[i] * dot(N, upHint))), right = cross(up, N);
+  const { start, list } = adjacency(mesh);
+
+  const reach = Math.max(...outline.map(p => Math.hypot(p[0], p[1]))) * (quick ? 1.03 : 1.18) + (quick ? 5 : 14);
+  const dist = geodesic(mesh, hit, reach), fs = new Set();
+  for (const v of dist.keys()) for (let s = start[v]; s < start[v + 1]; s++) { const f = list[s]; if (dist.has(idx[f * 3]) && dist.has(idx[f * 3 + 1]) && dist.has(idx[f * 3 + 2])) fs.add(f); }
+  fs.add(hit.face);
+  let patch = patchFrom(mesh, fs, hit.face);
+  let U = new Float64Array(patch.verts.length), V = U.slice();
+  patch.verts.forEach((v, i) => { const q = sub(P(v), hit.p), x = dot(q, right), y = dot(q, up), l = Math.hypot(x, y) || 1, g = dist.get(v) ?? l; U[i] = x / l * g * .95; V[i] = y / l * g * .95; });
+
+  const align = () => { // anchor to origin, "up" on the mask to up on paper
+    const [a, b, c] = [0, 1, 2].map(k => patch.map.get(idx[f3 + k])), w = hit.bary;
+    const ox = U[a] * w[0] + U[b] * w[1] + U[c] * w[2], oy = V[a] * w[0] + V[b] * w[1] + V[c] * w[2];
+    // best rotation over the area around the anchor, so one odd triangle cannot twist the panel
+    let gx = 0, gy = 0;
+    patch.verts.forEach((v, i) => { if ((dist.get(v) ?? 99) > 25) return; const q = sub(P(v), hit.p), x = dot(q, right), y = dot(q, up), u = U[i] - ox, w = V[i] - oy; gy += u * x + w * y; gx += u * y - w * x; });
+    const l = Math.hypot(gx, gy) || 1; gx /= l; gy /= l;
+    for (let i = 0; i < U.length; i++) { const x = U[i] - ox, y = V[i] - oy; U[i] = x * gy - y * gx; V[i] = x * gx + y * gy; }
+  };
+  arap(mesh, patch, [U, V], quick ? 3 : 6); align();
+  if (quick) { const uv = new Float32Array(U.length * 2); for (let i = 0; i < U.length; i++) { uv[i * 2] = U[i]; uv[i * 2 + 1] = -V[i]; } return { verts: patch.verts, tri: new Uint32Array(patch.tri), uv }; }
+
+  // second pass: only the part under the sticker matters, so let the rest go
+  const near = patch.verts.map((_, i) => inside(outline, U[i], -V[i]) || polyDist(outline, U[i], -V[i]) < 16);
+  const keep = patch.faces.filter((f, t) => near[patch.tri[t * 3]] || near[patch.tri[t * 3 + 1]] || near[patch.tri[t * 3 + 2]]); keep.push(hit.face);
+  const p2 = patchFrom(mesh, keep, hit.face), U2 = new Float64Array(p2.verts.length), V2 = U2.slice();
+  p2.verts.forEach((v, i) => { const o = patch.map.get(v); U2[i] = U[o]; V2[i] = V[o]; });
+  patch = p2; U = U2; V = V2;
+  const X = arap(mesh, patch, [U, V], 80); align();
+
+  // how much must vinyl stretch (+) or shrink (-) to go from flat to mask
+  const T = patch.tri.length / 3, heat = new Float32Array(U.length), cnt = new Uint16Array(U.length), rows = []; let flips = 0;
+  for (let t = 0; t < T; t++) {
+    const [a, b, c] = [0, 1, 2].map(k => patch.tri[t * 3 + k]), l = X[t * 4], dx = X[t * 4 + 2], h = X[t * 4 + 3];
+    const j11 = (U[b] - U[a]) / l, j21 = (V[b] - V[a]) / l, j12 = (U[c] - U[a] - j11 * dx) / h, j22 = (V[c] - V[a] - j21 * dx) / h;
+    const p = Math.hypot(j11 + j22, j21 - j12) / 2, q = Math.hypot(j11 - j22, j21 + j12) / 2, det = j11 * j22 - j12 * j21;
+    const s = Math.max(Math.abs(1 / (p + q) - 1), Math.abs(1 / Math.max(.2, Math.abs(p - q)) - 1));
+    for (const v of [a, b, c]) { heat[v] += Math.min(s, 1); cnt[v]++; }
+    if (inside(outline, (U[a] + U[b] + U[c]) / 3, -(V[a] + V[b] + V[c]) / 3)) { rows.push([s, l * h / 2]); if (det <= 0) flips++; }
+  }
+  for (let i = 0; i < heat.length; i++) heat[i] /= cnt[i] || 1;
+  rows.sort((a, b) => a[0] - b[0]);
+  const area = rows.reduce((s, r) => s + r[1], 0); let acc = 0, p98 = 0, mean = 0;
+  for (const [s, w] of rows) { mean += s * w; acc += w; if (acc <= area * .98) p98 = s; }
+  const uv = new Float32Array(U.length * 2); for (let i = 0; i < U.length; i++) { uv[i * 2] = U[i]; uv[i * 2 + 1] = -V[i]; }
+  const { loops, edge, src } = cutLoops(patch, uv, outline);
+  return { verts: patch.verts, tri: new Uint32Array(patch.tri), uv, heat, loops, edge, src, stretch: p98, mean: mean / (area || 1), area, flips };
+}
+
+Object.assign(M.flatten, { adjacency, raycast, inside, cutLoops, flatten });
+})();
+// view3d.js
+(() => {
+const { normals } = M.masks;
+const VS = `#version 300 es
+in vec3 p; in vec3 n; in vec2 uv; in float heat; uniform mat4 vp; uniform float lift; out vec3 vn, wp; out vec2 vuv; out float vh;
+void main(){ vec3 q=p+n*lift; vn=n; wp=q; vuv=uv; vh=heat; gl_Position=vp*vec4(q,1.); }`;
+const FS = `#version 300 es
+precision highp float; in vec3 vn, wp; in vec2 vuv; in float vh; out vec4 o;
+uniform vec3 eye, color; uniform int mode; uniform sampler2D tex; uniform float showHeat, shine;
+vec3 ramp(float s){ vec3 a=vec3(.62,.82,.86), b=vec3(.98,.78,.25), c=vec3(.78,.06,.18); return s<.05?mix(a,b,s/.05):mix(b,c,clamp((s-.05)/.07,0.,1.)); }
+void main(){
+  vec4 base=vec4(color,1.);
+  if(mode==1){ if(vuv.x<0.||vuv.y<0.||vuv.x>1.||vuv.y>1.) discard; base=texture(tex,vuv); if(base.a<.02) discard; if(showHeat>.5) base.rgb=ramp(vh)*base.a; }
+  vec3 v=normalize(eye-wp), n=normalize(vn); bool back=dot(n,v)<0. && !gl_FrontFacing; if(mode==0&&back){ o=vec4(color*.16+vec3(.02,.03,.04),1.); return; }
+  vec3 l=normalize(vec3(-.35,.75,.62)), l2=normalize(vec3(.8,.1,.25)), h=normalize(l+v);
+  float d=max(dot(n,l),0.)*.42+max(dot(n,l2),0.)*.2+max(-n.x,0.)*.12+max(-n.z,0.)*.16+mix(.36,.56,n.y*.5+.5);
+  float s=pow(max(dot(n,h),0.),70.)*shine+pow(1.-max(dot(n,v),0.),4.)*.12*shine;
+  o=vec4(base.rgb*d+s*base.a,base.a);
+}`;
+const mul = (a, b) => { const r = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) r[j * 4 + i] += a[k * 4 + i] * b[j * 4 + k]; return r; };
+const unit = a => { const l = Math.hypot(...a); return a.map(v => v / l); };
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+class View {
+  constructor(canvas) {
+    this.c = canvas; const gl = this.gl = canvas.getContext('webgl2', { antialias: true });
+    if (!gl) throw new Error('This browser has no WebGL 2, so the 3D view cannot start.');
+    const pr = this.pr = gl.createProgram();
+    for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h)); gl.attachShader(pr, h); }
+    ['p', 'n', 'uv', 'heat'].forEach((a, i) => gl.bindAttribLocation(pr, i, a)); gl.linkProgram(pr); gl.useProgram(pr);
+    this.u = {}; for (const n of ['vp', 'lift', 'eye', 'color', 'mode', 'showHeat', 'shine']) this.u[n] = gl.getUniformLocation(pr, n);
+    this.yaw = .55; this.pitch = .14; this.dist = 780; this.items = new Map(); this.heat = false; this.color = [.95, .96, .96];
+    new ResizeObserver(() => this.draw()).observe(canvas);
+  }
+  mesh(pos, nor, idx, uv, heat) {
+    const gl = this.gl, vao = gl.createVertexArray(), bufs = []; gl.bindVertexArray(vao);
+    [[pos, 3], [nor, 3], [uv, 2], [heat, 1]].forEach(([d, s], i) => { if (!d) return; const b = gl.createBuffer(); bufs.push(b); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, s, gl.FLOAT, false, 0, 0); });
+    const e = gl.createBuffer(); bufs.push(e); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(idx), gl.STATIC_DRAW);
+    gl.bindVertexArray(null); return { vao, bufs, n: idx.length };
+  }
+  free(m) { if (!m) return; m.bufs.forEach(b => this.gl.deleteBuffer(b)); this.gl.deleteVertexArray(m.vao); }
+  texture(t, cv) {
+    const gl = this.gl; t = t || gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return t;
+  }
+  setMask(m) {
+    ['shell', 'rim', 'cage'].forEach(k => this.free(this[k])); this.shell = this.mesh(m.pos, m.nor, m.open);
+    this.rim = m.rim && this.mesh(m.rim.pos, normals(new Float32Array(m.rim.pos), m.rim.idx), m.rim.idx); this.cage = m.cage && this.mesh(m.cage.pos, normals(new Float32Array(m.cage.pos), m.cage.idx), m.cage.idx);
+  }
+  setPatch(id, mask, flat, box) {
+    this.drop(id, true); const P = [], N = [], uv = [];
+    flat.verts.forEach((v, i) => { for (let k = 0; k < 3; k++) { P.push(mask.pos[v * 3 + k]); N.push(mask.nor[v * 3 + k]); } uv.push((flat.uv[i * 2] - box.x) / box.w, (flat.uv[i * 2 + 1] - box.y) / box.h); });
+    const T = [], g = flat.verts; for (let t = 0; t < flat.tri.length; t += 3) { const [i, j, k] = [flat.tri[t], flat.tri[t + 1], flat.tri[t + 2]]; if (!mask.isVent(g[i], g[j], g[k])) T.push(i, j, k); } // the mask keeps its vents, only the sticker is solid
+    this.items.set(id, { ...this.items.get(id), mesh: this.mesh(P, N, new Uint32Array(T), uv, flat.heat) });
+  }
+  setArt(id, cv) { // cv may be reused between calls
+    const it = this.items.get(id); if (it) it.tex = this.texture(it.tex, cv); }
+  drop(id, keepTex) { const it = this.items.get(id); if (!it) return; this.free(it.mesh); if (!keepTex) { if (it.tex) this.gl.deleteTexture(it.tex); this.items.delete(id); } }
+  camera() {
+    const cp = Math.cos(this.pitch), a = this.c.clientWidth / this.c.clientHeight || 1, t = [0, -14, 10], dist = this.dist * Math.max(1, .95 / a);
+    const eye = [t[0] + Math.sin(this.yaw) * cp * dist, t[1] + Math.sin(this.pitch) * dist, t[2] + Math.cos(this.yaw) * cp * dist];
+    const f = unit(eye.map((v, i) => v - t[i])), r = unit(cross([0, 1, 0], f)), u = cross(f, r), h = Math.tan(.26);
+    return { eye, f, r, u, h, a, off: 0 };
+  }
+  ray(px, py) { // CSS pixels in the canvas -> world ray
+    const { eye, f, r, u, h, a, off } = this.camera(), x = (px / this.c.clientWidth * 2 - 1 - off) * h * a, y = (1 - py / this.c.clientHeight * 2) * h;
+    return { o: eye, d: unit([0, 1, 2].map(k => r[k] * x + u[k] * y - f[k])) };
+  }
+  draw() { if (!this.q) this.q = requestAnimationFrame(() => { this.q = 0; this.paint(); }); }
+  paint() {
+    const gl = this.gl, c = this.c, dpr = Math.min(devicePixelRatio || 1, 2), W = Math.round(c.clientWidth * dpr), H = Math.round(c.clientHeight * dpr);
+    if (!W || !H) return; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+    const { eye, f, r, u, h, a, off } = this.camera(), dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2], n = 50, F = 4000;
+    const V = [r[0], u[0], f[0], 0, r[1], u[1], f[1], 0, r[2], u[2], f[2], 0, -dot(r, eye), -dot(u, eye), -dot(f, eye), 1];
+    const P = [1 / (h * a), 0, 0, 0, 0, 1 / h, 0, 0, -off, 0, (F + n) / (n - F), -1, 0, 0, 2 * F * n / (n - F), 0], U = this.u;
+    gl.viewport(0, 0, W, H); gl.clearColor(.906, .937, .945, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.uniformMatrix4fv(U.vp, false, mul(P, V)); gl.uniform3fv(U.eye, eye); gl.uniform1f(U.showHeat, this.heat ? 1 : 0);
+    const go = (m, mode, color, shine, lift, tex) => { if (!m) return; gl.uniform1i(U.mode, mode); gl.uniform3fv(U.color, color); gl.uniform1f(U.shine, shine); gl.uniform1f(U.lift, lift); if (tex) gl.bindTexture(gl.TEXTURE_2D, tex); gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_INT, 0); };
+    go(this.shell, 0, this.color, .5, 0); go(this.rim, 0, [.16, .2, .23], .2, 0); go(this.cage, 0, [.62, .67, .7], .9, 0);
+    gl.enable(gl.CULL_FACE); let l = .35; for (const it of this.items.values()) if (it.mesh && it.tex && it.on) go(it.mesh, 1, [1, 1, 1], .4, l += .06, it.tex); gl.disable(gl.CULL_FACE);
+  }
+}
+
+Object.assign(M.view3d, { View });
+})();
+// decal.js
+(() => {
+// "True on mask" images: each one is laid on its own small flattened piece of the mask, so it keeps its shape there.
+// The sheet then shows it bent. An image still lives at a sheet position (x, y); that point is its anchor on the mask.
+const { flatten, cutLoops } = M.flatten;
+
+const S = 12, cell = v => Math.floor(v / S);
+function locate(full, x, y) { // sheet point -> triangle of the mask
+  const { uv, tri } = full;
+  if (!full.grid) { const g = full.grid = new Map(); for (let t = 0; t < tri.length; t += 3) { const X = [0, 1, 2].map(k => uv[tri[t + k] * 2]), Y = [0, 1, 2].map(k => uv[tri[t + k] * 2 + 1]); for (let i = cell(Math.min(...X)); i <= cell(Math.max(...X)); i++) for (let j = cell(Math.min(...Y)); j <= cell(Math.max(...Y)); j++) { const k = i * 1e4 + j; g.has(k) ? g.get(k).push(t) : g.set(k, [t]); } } }
+  for (const t of full.grid.get(cell(x) * 1e4 + cell(y)) || []) { const b = bary(uv, tri[t], tri[t + 1], tri[t + 2], x, y); if (b) return { face: t / 3, bary: b }; }
+  return null;
+}
+function bary(uv, a, b, c, x, y) {
+  const ax = uv[a * 2], ay = uv[a * 2 + 1], ux = uv[b * 2] - ax, uy = uv[b * 2 + 1] - ay, vx = uv[c * 2] - ax, vy = uv[c * 2 + 1] - ay, d = ux * vy - uy * vx; if (Math.abs(d) < 1e-9) return null;
+  const s = ((x - ax) * vy - (y - ay) * vx) / d, t = (ux * (y - ay) - uy * (x - ax)) / d; return s < -1e-6 || t < -1e-6 || s + t > 1 + 1e-6 ? null : [1 - s - t, s, t];
+}
+const circle = r => Array.from({ length: 40 }, (_, i) => [r * Math.cos(i * Math.PI / 20), r * Math.sin(i * Math.PI / 20)]);
+
+function fit(full, mask, l, quick) { // (re)build the piece of mask under the image
+  const need = Math.hypot(l.w, l.w * l.ratio) / 2, g = l.geo;
+  if (g && g.x === l.x && g.y === l.y && g.R >= need + g.reach && (quick || (!g.quick && g.R < (need + g.reach) * 1.1 + 2))) return g;
+  let h = locate(full, l.x, l.y), off = [0, 0];
+  if (!h) { // the middle is off the mask: hang it from the nearest edge
+    let best = 1e9, v = 0; for (let i = 0; i < full.uv.length / 2; i++) { const d = Math.hypot(full.uv[i * 2] - l.x, full.uv[i * 2 + 1] - l.y); if (d < best) { best = d; v = i; } }
+    const at = mask.idx.indexOf(v), k = at % 3; h = { face: (at - k) / 3, bary: [0, 1, 2].map(i => +(i === k)) }; off = [l.x - full.uv[v * 2], l.y - full.uv[v * 2 + 1]];
+  }
+  h.p = [0, 1, 2].map(a => h.bary.reduce((s, w, k) => s + w * mask.pos[mask.idx[h.face * 3 + k] * 3 + a], 0));
+  const reach = Math.hypot(...off), R = (need + reach) * (quick ? 1.15 : 1.04) + 1, f = flatten(mask, h, circle(R), undefined, quick);
+  // 0 degrees = upright on the mask. Over the crown "up" gradually becomes "towards the back", so it never flips there.
+  const at3 = (arr, v) => [arr[v * 3], arr[v * 3 + 1], arr[v * 3 + 2]], dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2], unit = p => { const k = Math.hypot(...p) || 1; return p.map(v => v / k); };
+  const near = []; f.verts.forEach((v, i) => { if (f.uv[i * 2] ** 2 + f.uv[i * 2 + 1] ** 2 < 625) near.push(i); });
+  const N = unit(near.reduce((p, i) => at3(mask.nor, f.verts[i]).map((v, k) => v + p[k]), [0, 0, 0])), k = Math.max(0, Math.min(1, (N[1] - .5) / .4)), hint = [0, 1, f.verts[0] < mask.shell.v ? -3 * k * k * (3 - 2 * k) : 0], nh = dot(N, hint), up = unit(hint.map((v, i) => v - N[i] * nh)), right = [up[1] * N[2] - up[2] * N[1], up[2] * N[0] - up[0] * N[2], up[0] * N[1] - up[1] * N[0]];
+  let c = 0, s = 0; for (const i of near) { const q = at3(mask.pos, f.verts[i]).map((v, k) => v - h.p[k]), x = f.uv[i * 2], y = f.uv[i * 2 + 1], u = dot(q, right), w = -dot(q, up); c += x * u + y * w; s += x * w - y * u; }
+  const n = Math.hypot(c, s) || 1; c /= n; s /= n; for (let i = 0; i < f.uv.length; i += 2) { const x = f.uv[i], y = f.uv[i + 1]; f.uv[i] = x * c - y * s; f.uv[i + 1] = x * s + y * c; }
+  const sheet = new Float32Array(f.uv.length); f.verts.forEach((v, i) => { sheet[i * 2] = full.uv[v * 2]; sheet[i * 2 + 1] = full.uv[v * 2 + 1]; });
+  return l.geo = { x: l.x, y: l.y, R, reach, off, quick, uv: f.uv, tri: f.tri, sheet, verts: f.verts, stretch: f.stretch, flips: f.flips };
+}
+const turn = (l, x, y, k = 1) => { const a = l.rot * Math.PI / 180 * k; return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)]; };
+function toImage(full, l, x, y) { // sheet point -> mm from the middle of the image
+  const g = l.geo, h = locate(full, x, y); if (!h) return [1e9, 1e9]; g.map ??= new Map(Array.from(g.verts, (v, i) => [v, i])); let u = 0, w = 0;
+  for (let k = 0; k < 3; k++) { const i = g.map.get(full.tri[h.face * 3 + k]); if (i === undefined) return [1e9, 1e9]; u += h.bary[k] * g.uv[i * 2]; w += h.bary[k] * g.uv[i * 2 + 1]; }
+  return turn(l, u - g.off[0], w - g.off[1], -1);
+}
+function toSheet(l, x, y) { // and back
+  const g = l.geo, [dx, dy] = turn(l, x, y), u = dx + g.off[0], w = dy + g.off[1], T = g.tri;
+  for (let t = 0; t < T.length; t += 3) { const b = bary(g.uv, T[t], T[t + 1], T[t + 2], u, w); if (b) return [0, 1].map(a => b.reduce((s, q, k) => s + q * g.sheet[T[t + k] * 2 + a], 0)); }
+  return [l.x + dx, l.y + dy]; // this corner hangs over the edge
+}
+function outline(l) { // the image border as it runs on the sheet
+  const g = l.geo, key = `${l.w},${l.rot}`; if (g.key === key) return g.line; const w = l.w / 2, h = w * l.ratio, rect = [[-w, -h], [w, -h], [w, h], [-w, h]].map(([x, y]) => turn(l, x, y).map((v, i) => v + g.off[i])), p = g.line = new Path2D();
+  for (const s of cutLoops(g, g.uv, rect).src) { s.forEach(([i, j, t], k) => { const q = [0, 1].map(a => g.sheet[i * 2 + a] * (1 - t) + g.sheet[j * 2 + a] * t); k ? p.lineTo(...q) : p.moveTo(...q); }); p.closePath(); } g.key = key; return p;
+}
+
+let gpu = null; // one GPU canvas that bends images onto the sheet
+function setup() {
+  const cv = document.createElement('canvas'), gl = cv.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true }), pr = gl.createProgram();
+  for (const [t, s] of [[gl.VERTEX_SHADER, `#version 300 es\nin vec2 p,uv; uniform vec4 b; out vec2 v; void main(){ v=uv; vec2 q=(p-b.xy)/b.zw*2.-1.; gl_Position=vec4(q.x,-q.y,0.,1.); }`], [gl.FRAGMENT_SHADER, `#version 300 es\nprecision highp float; in vec2 v; uniform sampler2D t; out vec4 o; void main(){ vec2 e=min(v,1.-v)/max(fwidth(v),vec2(1e-6)); o=texture(t,v)*clamp(min(e.x,e.y)+.5,0.,1.); }`]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(pr, h); }
+  gl.bindAttribLocation(pr, 0, 'p'); gl.bindAttribLocation(pr, 1, 'uv'); gl.linkProgram(pr); gl.useProgram(pr); cv.addEventListener('webglcontextlost', () => gpu = null);
+  return { cv, gl, b: gl.getUniformLocation(pr, 'b'), buf: [0, 0, 0].map(() => gl.createBuffer()), tex: new Map(), max: Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE)) };
+}
+function forget(img) { const t = gpu?.tex.get(img); if (t) { gpu.gl.deleteTexture(t); gpu.tex.delete(img); } }
+function texture(l) {
+  const { gl, tex, max } = gpu; if (tex.has(l.img)) return gl.bindTexture(gl.TEXTURE_2D, tex.get(l.img));
+  const big = Math.max(1, l.ratio), side = l.vector ? 3000 : Math.min(max, l.px * big), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(side / big)); c.height = Math.max(1, Math.round(side / big * l.ratio)); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(l.img, 0, 0, c.width, c.height);
+  const t = gl.createTexture(); tex.set(l.img, t); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+  const an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+}
+function drawDecal(ctx, l, ppm, spread) { // ctx is in sheet mm
+  gpu ??= setup(); const { gl, cv, buf } = gpu, g = l.geo, n = g.uv.length / 2, tc = new Float32Array(n * 2), a = -l.rot * Math.PI / 180, co = Math.cos(a), si = Math.sin(a), h = l.w * l.ratio;
+  for (let i = 0; i < n; i++) { const x = g.uv[i * 2] - g.off[0], y = g.uv[i * 2 + 1] - g.off[1]; tc[i * 2] = (x * co - y * si) / l.w * (l.flip ? -1 : 1) + .5; tc[i * 2 + 1] = (x * si + y * co) / h + .5; }
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const T = []; // only the triangles the image touches
+  for (let t = 0; t < g.tri.length; t += 3) { const v = [g.tri[t], g.tri[t + 1], g.tri[t + 2]]; if ([0, 1].some(k => v.every(i => tc[i * 2 + k] < 0) || v.every(i => tc[i * 2 + k] > 1))) continue; T.push(...v); for (const i of v) { const x = g.sheet[i * 2], y = g.sheet[i * 2 + 1]; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
+  if (!T.length) return; x0 -= 1; y0 -= 1; const W = Math.ceil((x1 + 1 - x0) * ppm), H = Math.ceil((y1 + 1 - y0) * ppm);
+  cv.width = W; cv.height = H; gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); texture(l);
+  [g.sheet, tc].forEach((d, i) => { gl.bindBuffer(gl.ARRAY_BUFFER, buf[i]); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 2, gl.FLOAT, false, 0, 0); });
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buf[2]); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(T), gl.DYNAMIC_DRAW); gl.uniform4f(gpu.b, x0, y0, W / ppm, H / ppm); gl.drawElements(gl.TRIANGLES, T.length, gl.UNSIGNED_INT, 0);
+  let out = cv; if (spread) { // print: grow by a hair, or the base colour would leak in along the mask edge
+    out = document.createElement('canvas'); out.width = W; out.height = H; const x = out.getContext('2d'); x.drawImage(cv, 0, 0); x.globalCompositeOperation = 'destination-over'; for (let i = 0; i < 8; i++) x.drawImage(cv, Math.cos(i * Math.PI / 4) * 1.5, Math.sin(i * Math.PI / 4) * 1.5);
+  }
+  ctx.drawImage(out, x0, y0, W / ppm, H / ppm);
+}
+
+Object.assign(M.decal, { locate, fit, toImage, toSheet, outline, forget, drawDecal });
+})();
+// fullmask.js
+(() => {
+// Full mask mode: the whole shell unfolded into one design sheet (plus the back plate next to it).
+// The sheet is for designing. It is far too distorted to print, so printing warps the design onto the
+// low-stretch panels instead: sheet position -> mask -> panel. That is why artwork meets at the seams.
+const { curve } = M.traced;
+const { cutLoops, flatten, raycast } = M.flatten;
+const { drawDecal } = M.decal;
+
+const oval = r => Array.from({ length: 24 }, (_, i) => [r * Math.cos(i / 24 * 6.28319), r * Math.sin(i / 24 * 6.28319)]);
+const DEG = 180 / Math.PI, CENTRE = [0, -10, -40], SCALE = .68; // mm per template pixel, so sheet mm are close to mask mm
+// The usual flat goalie template, right half, measured from the middle of the face opening (x, up).
+const OUTER = [[0, 357], [69, 352], [129, 335], [189, 302], [239, 255], [274, 200], [289, 150], [291, 115], [299, 105], [320, 92], [323, 55], [317, -10], [304, -68], [293, -91], [262, -105], [218, -121], [172, -143], [122, -178], [72, -209], [39, -220], [0, -225]];
+const INNER = [[0, 77], [89, 75], [127, 69], [138, 53], [133, 20], [123, -10], [109, -33], [74, -55], [34, -75], [0, -85]];
+const polar = pts => curve(pts.map(([x, y]) => [Math.atan2(y, x) * DEG, Math.hypot(x, y) * SCALE]).sort((a, b) => a[0] - b[0]).flatMap((p, i, l) => i === 1 ? [p] : i === 0 ? [[-180 - l[1][0], l[1][1]], p] : i === l.length - 1 ? [p, [180 - l[i - 1][0], l[i - 1][1]]] : [p])); // mirrored ends: no kink on the centre line
+// which angle on the mask's rear edge lands at which angle of the template (ear corners to ear corners)
+const TURN = curve([[-90, -90], [-69.5, -65], [-52, -40], [-27, -17.5], [0, 0], [30, 16], [38, 21.6], [62, 50], [90, 90]]);
+
+// Let artwork keep its shape: every triangle wants to be a plain scaled + turned copy of itself on the mask,
+// while each point is held loosely to its place in the template (hold: higher = closer to the template).
+function relax(mesh, uv, hold, rounds = 14, sweeps = 14) {
+  const I = mesh.idx, p = mesh.pos, V = p.length / 3, T = I.length / 3, L = new Float64Array(T * 3), W = new Float64Array(T * 3), sum = new Float64Array(V), pin = uv.slice(0, V * 2), tx = new Float64Array(V * 2), deg = new Uint32Array(V + 1);
+  for (let t = 0; t < T; t++) { // flat copy of each triangle: (0,0) (l,0) (x,y); y points down on the sheet
+    const [a, b, c] = [I[t * 3] * 3, I[t * 3 + 1] * 3, I[t * 3 + 2] * 3], e = [0, 1, 2].map(k => p[b + k] - p[a + k]), g = [0, 1, 2].map(k => p[c + k] - p[a + k]), l = Math.hypot(...e) || 1e-6, x = (e[0] * g[0] + e[1] * g[1] + e[2] * g[2]) / l, y = Math.sqrt(Math.max(1e-8, g[0] ** 2 + g[1] ** 2 + g[2] ** 2 - x * x));
+    L.set([l, x, -y], t * 3); const cot = v => Math.max(.05, Math.min(4, v)); W.set([cot((x * (x - l) + y * y) / (l * y)), cot(x / y), cot((l - x) / y)], t * 3); // opposite edges ab, bc, ca
+    for (let k = 0; k < 3; k++) { const i = I[t * 3 + k], j = I[t * 3 + (k + 1) % 3]; sum[i] += W[t * 3 + k]; sum[j] += W[t * 3 + k]; deg[i + 1] += 1; deg[j + 1] += 1; }
+  }
+  for (let i = 0; i < V; i++) deg[i + 1] += deg[i]; const at = deg.slice(), nb = new Uint32Array(deg[V]), nw = new Float64Array(deg[V]);
+  for (let t = 0; t < T; t++) for (let k = 0; k < 3; k++) { const i = I[t * 3 + k], j = I[t * 3 + (k + 1) % 3], w = W[t * 3 + k]; nb[at[i]] = j; nw[at[i]++] = w; nb[at[j]] = i; nw[at[j]++] = w; }
+  for (let r = 0; r < rounds; r++) {
+    tx.fill(0);
+    for (let t = 0; t < T; t++) {
+      const q = t * 3, v = [I[q], I[q + 1], I[q + 2]], l = L[q], x = L[q + 1], y = L[q + 2], E = [[l, 0], [x - l, y], [-x, -y]]; let c = 0, s = 0, n = 0;
+      for (let k = 0; k < 3; k++) { const i = v[k] * 2, j = v[(k + 1) % 3] * 2, du = uv[j] - uv[i], dv = uv[j + 1] - uv[i + 1], w = W[q + k], [ex, ey] = E[k]; c += w * (ex * du + ey * dv); s += w * (ex * dv - ey * du); n += w * (ex * ex + ey * ey); }
+      c /= n; s /= n;
+      for (let k = 0; k < 3; k++) { const i = v[k] * 2, j = v[(k + 1) % 3] * 2, w = W[q + k], [ex, ey] = E[k], X = w * (c * ex - s * ey), Y = w * (s * ex + c * ey); tx[i] -= X; tx[i + 1] -= Y; tx[j] += X; tx[j + 1] += Y; }
+    }
+    for (let z = 0; z < sweeps; z++) for (let i = 0; i < V; i++) { let X = tx[i * 2] + hold * pin[i * 2], Y = tx[i * 2 + 1] + hold * pin[i * 2 + 1]; for (let k = deg[i]; k < deg[i + 1]; k++) { X += nw[k] * uv[nb[k] * 2]; Y += nw[k] * uv[nb[k] * 2 + 1]; } uv[i * 2] = X / (sum[i] + hold); uv[i * 2 + 1] = Y / (sum[i] + hold); }
+  }
+}
+
+function unfold(mask, hold = .015) {
+  const V = mask.shell.v, N = mask.pos.length / 3, uv = new Float32Array(N * 2);
+  const angles = i => { const x = mask.pos[i * 3], y = mask.pos[i * 3 + 1] - CENTRE[1], z = mask.pos[i * 3 + 2] - CENTRE[2]; return [Math.atan2(y, Math.abs(x)) * DEG, Math.atan2(Math.hypot(x, y), z) * DEG]; };
+  // 1. find the face opening and the rear edge: the two longest edge loops
+  const rings = mask.rings, mean = l => l.reduce((s, i) => s + angles(i)[1], 0) / l.length, [open, rear] = rings.slice(0, 2).sort((a, b) => mean(a) - mean(b));
+  const table = l => { const sum = new Float64Array(181), n = new Float64Array(181); for (const i of l) { const [a, t] = angles(i), k = Math.round(a) + 90; sum[k] += t; n[k]++; } return curve([...sum].map((s, k) => [k - 90, s / n[k]]).filter(r => isFinite(r[1]))); };
+  const t0 = table(open), t1 = table(rear), r0 = polar(INNER), r1 = polar(OUTER);
+  // 2. slide every point between the template's opening and its outline
+  for (let i = 0; i < V; i++) {
+    const [a, t] = angles(i), s = (t - t0(a)) / (t1(a) - t0(a)), b = (a + (TURN(a) - a) * s) / DEG, r = r0(b * DEG) * (1 - s) + r1(b * DEG) * s;
+    uv[i * 2] = Math.cos(b) * r * Math.sign(mask.pos[i * 3] || 1); uv[i * 2 + 1] = -Math.sin(b) * r;
+  }
+  // vents stay closed here, otherwise the holes soak up the change and collapse
+  const J = [...mask.idx.subarray(0, mask.shell.t * 3), ...mask.fill];
+  const flat = Float64Array.from(uv.subarray(0, V * 2)); relax({ pos: mask.pos.subarray(0, V * 3), idx: J }, flat, hold); uv.set(flat);
+  let folds = 0; const I = mask.idx; for (let t = 0; t < mask.shell.t * 3; t += 3) { const [a, b, c] = [I[t] * 2, I[t + 1] * 2, I[t + 2] * 2]; if ((uv[b] - uv[a]) * (uv[c + 1] - uv[a + 1]) - (uv[b + 1] - uv[a + 1]) * (uv[c] - uv[a]) >= 0) folds++; }
+
+  // 3. back plate, laid out to the right of the shell
+  let x1 = -1e9, y1 = -1e9; for (let i = 0; i < mask.shell.v; i++) { x1 = Math.max(x1, uv[i * 2]); y1 = Math.max(y1, uv[i * 2 + 1]); }
+  const pl = flatten(mask, raycast(mask, [0, 45, -400], [0, 0, 1]), oval(170)); let px0 = 1e9, py1 = -1e9; for (let i = 0; i < pl.verts.length; i++) { px0 = Math.min(px0, pl.uv[i * 2]); py1 = Math.max(py1, pl.uv[i * 2 + 1]); }
+  pl.verts.forEach((v, i) => { uv[v * 2] = pl.uv[i * 2] + x1 + 60 - px0; uv[v * 2 + 1] = pl.uv[i * 2 + 1] + y1 - py1; });
+
+  const verts = Uint32Array.from({ length: N }, (_, i) => i), big = [[-2e3, -2e3], [2e3, -2e3], [2e3, 2e3], [-2e3, 2e3]];
+  const { loops } = cutLoops({ tri: mask.idx }, uv, big);
+  const pts = loops.flat(), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), lo = [xs, ys].map(a => a.reduce((m, v) => Math.min(m, v))), hi = [xs, ys].map(a => a.reduce((m, v) => Math.max(m, v)));
+  return { verts, tri: mask.idx, uv, heat: new Float32Array(N), loops, box: { x: lo[0] - 4, y: lo[1] - 4, w: hi[0] - lo[0] + 8, h: hi[1] - lo[1] + 8 }, shellRight: x1, info: { folds, rings: rings.map(r => r.length).slice(0, 4) } };
+}
+
+function drawLayer(ctx, l) { const h = l.w * l.ratio; ctx.save(); ctx.translate(l.x, l.y); ctx.rotate(l.rot * Math.PI / 180); if (l.flip) ctx.scale(-1, 1); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(l.img, -l.w / 2, -h / 2, l.w, h); ctx.restore(); }
+function drawDesign(full, layers, color, ppm, cv = document.createElement('canvas'), print, under) { // under: paint the base only inside this path
+  const b = full.box; cv.width = Math.round(b.w * ppm); cv.height = Math.round(b.h * ppm); const x = cv.getContext('2d');
+  if (color && !under) { x.fillStyle = color; x.fillRect(0, 0, cv.width, cv.height); } x.scale(cv.width / b.w, cv.height / b.h); x.translate(-b.x, -b.y); if (color && under) { x.fillStyle = color; x.fill(under); }
+  for (const l of layers) if (l.on) l.stick ? drawDecal(x, l, ppm, print) : drawLayer(x, l); return cv;
+}
+
+// Past the mask edge there is no surface. Give every empty pixel the colour of the nearest painted one, so the bleed has no gaps.
+function spill(x, w, h, reach, there) { // reach: how far out, in pixels
+  const R = reach * reach, im = x.getImageData(0, 0, w, h), px = new Uint32Array(im.data.buffer), near = new Int32Array(w * h).fill(-1), on = there || px, solid = i => on[i] >>> 24 === 255;
+  for (let r = 0, i = 0; r < h; r++) for (let c = 0; c < w; c++, i++) if (solid(i) && (!c || solid(i - 1)) && (c === w - 1 || solid(i + 1)) && (!r || solid(i - w)) && (r === h - 1 || solid(i + w))) near[i] = i; // the outermost pixel can be half base colour, so it does not count
+  const pull = (i, c, r, j) => { const n = near[j]; if (n < 0) return; const m = near[i], a = n % w - c, b = (n / w | 0) - r; if (a * a + b * b > R) return; if (m < 0) near[i] = n; else { const p = m % w - c, q = (m / w | 0) - r; if (a * a + b * b < p * p + q * q) near[i] = n; } };
+  for (const s of [1, -1]) for (let k = 0; k < h; k++) { // down, then up; each row both ways
+    const r = s > 0 ? k : h - 1 - k, o = r * w, up = k > 0;
+    for (let c = 0; c < w; c++) { const i = o + c; if (near[i] === i) continue; if (c) pull(i, c, r, i - 1); if (up) { pull(i, c, r, i - s * w); if (c) pull(i, c, r, i - s * w - 1); if (c < w - 1) pull(i, c, r, i - s * w + 1); } }
+    for (let c = w - 2; c >= 0; c--) { const i = o + c; if (near[i] !== i) pull(i, c, r, i + 1); }
+  }
+  for (let i = 0; i < px.length; i++) if (near[i] >= 0 && near[i] !== i) px[i] = px[near[i]]; // sources never change, so order does not matter
+  x.putImageData(im, 0, 0);
+}
+
+// Draws one printable panel by pulling the design through the mask (GPU, full print resolution).
+class Warper {
+  constructor(full, design, clear) {
+    const cv = this.cv = document.createElement('canvas'), gl = this.gl = cv.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true }), pr = this.pr = gl.createProgram(); this.full = full;
+    for (const [t, s] of [[gl.VERTEX_SHADER, `#version 300 es\nin vec2 p,uv; uniform vec4 b,d; out vec2 v; void main(){ v=(uv-d.xy)/d.zw; vec2 q=(p-b.xy)/b.zw*2.-1.; gl_Position=vec4(q.x,-q.y,0.,1.); }`], [gl.FRAGMENT_SHADER, `#version 300 es\nprecision highp float; in vec2 v; uniform sampler2D t; uniform float solid; out vec4 o; void main(){ o=solid>.5?vec4(1.):texture(t,v); }`]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); gl.attachShader(pr, h); }
+    gl.bindAttribLocation(pr, 0, 'p'); gl.bindAttribLocation(pr, 1, 'uv'); gl.linkProgram(pr); gl.useProgram(pr);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    this.buf = [gl.createBuffer(), gl.createBuffer(), gl.createBuffer()]; if (design) this.load(design, clear);
+  }
+  load(design, clear) { const { gl } = this; this.clear = clear; gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, design); gl.generateMipmap(gl.TEXTURE_2D); return this; }
+  mesh(flat, box, w, h) { // returns draw(solid): the design, or just where there is surface
+    const { gl, cv, pr, full } = this, uv = new Float32Array(flat.verts.length * 2); flat.verts.forEach((v, i) => { uv[i * 2] = full.uv[v * 2]; uv[i * 2 + 1] = full.uv[v * 2 + 1]; });
+    cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    [flat.uv, uv].forEach((d, i) => { gl.bindBuffer(gl.ARRAY_BUFFER, this.buf[i]); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 2, gl.FLOAT, false, 0, 0); });
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.buf[2]); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, flat.tri, gl.DYNAMIC_DRAW);
+    gl.uniform4f(gl.getUniformLocation(pr, 'b'), box.x, box.y, box.w, box.h); gl.uniform4f(gl.getUniformLocation(pr, 'd'), full.box.x, full.box.y, full.box.w, full.box.h);
+    return solid => { gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(gl.getUniformLocation(pr, 'solid'), solid); gl.drawElements(gl.TRIANGLES, flat.tri.length, gl.UNSIGNED_INT, 0); return cv; };
+  }
+  panel(flat, box, w, h) {
+    const cv = this.cv, draw = this.mesh(flat, box, w, h); draw(0);
+    const out = document.createElement('canvas'); out.width = w; out.height = h; const x = out.getContext('2d', { willReadFrequently: true }); x.drawImage(cv, 0, 0);
+    let there = null; if (this.clear) { // transparent artwork is not the same as no surface, so ask separately where the surface is
+      draw(1); const c = document.createElement('canvas'); c.width = w; c.height = h; const y = c.getContext('2d', { willReadFrequently: true }); y.drawImage(cv, 0, 0); there = new Uint32Array(y.getImageData(0, 0, w, h).data.buffer);
+    }
+    spill(x, w, h, 6 * w / box.w, there); return out;
+  }
+  free() { this.gl.getExtension('WEBGL_lose_context')?.loseContext(); }
+}
+
+// Simplified outline of the sheet for the mode cards.
+const silhouette = () => { const d = pts => { const q = [...pts.map(([x, y]) => [x, -y]), ...pts.slice(1, -1).reverse().map(([x, y]) => [-x, -y])]; return `M${q.map(p => p.join(' ')).join('L')}Z`; }; return d(OUTER) + d(INNER); };
+
+Object.assign(M.fullmask, { unfold, drawLayer, drawDesign, Warper, silhouette });
+})();
+// contour.js
+(() => {
+// Finds the cut line around artwork: grow the picture by a margin, round off tight corners, fill holes, stay on the sticker.
+const PPM = 4;
+const MARGIN = 2;
+const ROUND = 1.5; // mm: gaps and inner corners tighter than this are bridged, so a blade can follow the line
+
+function dist(on, w, h) { // distance in pixels from every pixel to the nearest one that is on
+  const INF = w + h, g = new Int32Array(w * h), out = new Float32Array(w * h), s = new Int32Array(w), t = new Int32Array(w);
+  for (let x = 0; x < w; x++) g[x] = on[x] ? 0 : INF;
+  for (let i = w; i < g.length; i++) g[i] = on[i] ? 0 : g[i - w] + 1;
+  for (let i = g.length - w - 1; i >= 0; i--) if (g[i + w] < g[i]) g[i] = g[i + w] + 1;
+  for (let y = 0; y < h; y++) { // lower envelope of parabolas along each row
+    const o = y * w, f = (x, i) => (x - i) * (x - i) + g[o + i] * g[o + i]; let q = 0; s[0] = t[0] = 0;
+    for (let u = 1; u < w; u++) { while (q >= 0 && f(t[q], s[q]) > f(t[q], u)) q--; if (q < 0) { q = 0; s[0] = u; } else { const i = s[q], k = 1 + Math.floor((u * u - i * i + g[o + u] * g[o + u] - g[o + i] * g[o + i]) / (2 * (u - i))); if (k < w) { q++; s[q] = u; t[q] = k; } } }
+    for (let u = w - 1; u >= 0; u--) { out[o + u] = Math.sqrt(f(u, s[q])); if (u === t[q]) q--; }
+  }
+  return out;
+}
+const area = l => l.reduce((A, p, i) => { const q = l[(i + 1) % l.length]; return A + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
+const holds = (l, [x, y]) => { let r = false; for (let i = 0, j = l.length - 1; i < l.length; j = i++) if ((l[i][1] > y) !== (l[j][1] > y) && x < (l[j][0] - l[i][0]) * (y - l[i][1]) / (l[j][1] - l[i][1]) + l[i][0]) r = !r; return r; };
+function thin(l, tol) { // fewer points, same shape
+  const keep = new Uint8Array(l.length), far = l.reduce((b, p, i) => Math.hypot(p[0] - l[0][0], p[1] - l[0][1]) > Math.hypot(l[b][0] - l[0][0], l[b][1] - l[0][1]) ? i : b, 0), P = [...l, l[0]], todo = [[0, far], [far, l.length]]; keep[0] = keep[far] = 1;
+  while (todo.length) { const [a, b] = todo.pop(), [ax, ay] = P[a], dx = P[b][0] - ax, dy = P[b][1] - ay, n = Math.hypot(dx, dy) || 1; let m = tol, k = -1; for (let i = a + 1; i < b; i++) { const d = Math.abs((P[i][0] - ax) * dy - (P[i][1] - ay) * dx) / n; if (d > m) { m = d; k = i; } } if (k > 0) { keep[k] = 1; todo.push([a, k], [k, b]); } }
+  return l.filter((_, i) => keep[i]);
+}
+function contour(art, there, w, h, box, margin) { // art: opacity 0-255, there: 1 where the sticker has surface
+  const n = w * h, on = new Uint8Array(n), off = new Uint8Array(n); let any = false; for (let i = 0; i < n; i++) { if (art[i] > 25 && there[i]) { on[i] = 1; any = true; } if (!there[i]) off[i] = 1; } if (!any) return [];
+  // the 1.5 px make up for distances being measured between pixel centres
+  const c = ROUND * PPM, grown = dist(on, w, h), gap = new Uint8Array(n); for (let i = 0; i < n; i++) if (grown[i] > margin * PPM + c - 1.5) gap[i] = 1;
+  const f = dist(gap, w, h), edge = dist(off, w, h); for (let i = 0; i < n; i++) f[i] = Math.min(f[i] - c, edge[i] - .5) || 1e-6;
+  const next = new Map(), at = (x, y) => x < 0 || y < 0 || x >= w || y >= h ? -1 : f[y * w + x], W = w + 2;
+  const H = (x, y) => { const a = at(x, y), b = at(x + 1, y); return [((y + 1) * W + x + 1) * 2, x + a / (a - b), y]; }, V = (x, y) => { const a = at(x, y), b = at(x, y + 1); return [((y + 1) * W + x + 1) * 2 + 1, x, y + a / (a - b)]; };
+  for (let y = -1; y < h; y++) for (let x = -1; x < w; x++) { // marching squares, inside always on the same hand
+    const k = (at(x, y) > 0 ? 1 : 0) | (at(x + 1, y) > 0 ? 2 : 0) | (at(x + 1, y + 1) > 0 ? 4 : 0) | (at(x, y + 1) > 0 ? 8 : 0); if (!k || k === 15) continue;
+    const T = () => H(x, y), B = () => H(x, y + 1), L = () => V(x, y), R = () => V(x + 1, y);
+    for (const [a, b] of { 1: [[T, L]], 2: [[R, T]], 3: [[R, L]], 4: [[B, R]], 5: [[T, L], [B, R]], 6: [[B, T]], 7: [[B, L]], 8: [[L, B]], 9: [[T, B]], 10: [[R, T], [L, B]], 11: [[R, B]], 12: [[L, R]], 13: [[T, R]], 14: [[L, T]] }[k]) { const p = a(); next.set(p[0], [p, b()[0]]); }
+  }
+  let loops = []; while (next.size) { const l = []; let k = next.keys().next().value; while (next.has(k)) { const [p, to] = next.get(k); next.delete(k); l.push([p[1], p[2]]); k = to; } if (l.length > 8) loops.push(l); }
+  loops = loops.filter(l => Math.abs(area(l)) > 3 * PPM * PPM).sort((a, b) => Math.abs(area(b)) - Math.abs(area(a))); loops = loops.filter((l, i) => !loops.slice(0, i).some(o => holds(o, l[0]))); // outer lines only: holes stay part of the sticker
+  return loops.map(l => {
+    for (let z = 0; z < 3; z++) l = l.map((p, i) => { const a = l[(i + l.length - 1) % l.length], b = l[(i + 1) % l.length]; return [(a[0] + 2 * p[0] + b[0]) / 4, (a[1] + 2 * p[1] + b[1]) / 4]; });
+    return thin(l, .04 * PPM).map(([x, y]) => [box.x + (x + .5) * box.w / w, box.y + (y + .5) * box.h / h]);
+  });
+}
+function raster(box, draw) { // opacity of a drawing, at tracing resolution
+  const c = document.createElement('canvas'); c.width = Math.ceil(box.w * PPM); c.height = Math.ceil(box.h * PPM); const x = c.getContext('2d', { willReadFrequently: true }); x.scale(c.width / box.w, c.height / box.h); x.translate(-box.x, -box.y); draw(x);
+  const d = x.getImageData(0, 0, c.width, c.height).data, a = new Uint8Array(d.length / 4); for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3]; return { a, w: c.width, h: c.height };
+}
+
+Object.assign(M.contour, { PPM, MARGIN, contour, raster });
+})();
+// exporter.js
+(() => {
+// Real-size output. 1 unit = 1 mm in the SVG; the PDF converts mm to points (72 / 25.4).
+const BLEED = 3;
+const DPI = 300, K = 72 / 25.4, n = v => (+v).toFixed(3);
+
+function curve(pts) { // closed smooth curve through the points -> bezier segments
+  const L = pts.length, at = i => pts[(i + L) % L];
+  return pts.map((p, i) => { const a = at(i - 1), b = at(i + 1), c = at(i + 2); return [p, [p[0] + (b[0] - a[0]) / 6, p[1] + (b[1] - a[1]) / 6], [b[0] - (c[0] - p[0]) / 6, b[1] - (c[1] - p[1]) / 6], b]; });
+}
+const sample = (pts, k = 10) => curve(pts).flatMap(([a, b, c, d]) => Array.from({ length: k }, (_, i) => { const t = i / k, s = 1 - t; return [0, 1].map(q => s * s * s * a[q] + 3 * s * s * t * b[q] + 3 * s * t * t * c[q] + t * t * t * d[q]); }));
+const bounds = (poly, m = 0) => { const X = poly.map(p => p[0]), Y = poly.map(p => p[1]), x = Math.min(...X) - m, y = Math.min(...Y) - m; return { x, y, w: Math.max(...X) + m - x, h: Math.max(...Y) + m - y }; };
+function trace(ctx, pts) { ctx.beginPath(); curve(pts).forEach(([a, b, c, d], i) => { if (!i) ctx.moveTo(...a); ctx.bezierCurveTo(...b, ...c, ...d); }); ctx.closePath(); }
+
+// the line that gets cut: the drawn outline, or the outline trimmed to the mask edge
+// st.cut, when there is one, goes around the artwork instead of around the whole part
+const lines = st => st.cut?.length ? st.cut : st.flat?.edge && st.flat.loops.length ? st.flat.loops : null;
+function traceCut(ctx, st) {
+  const L = lines(st); if (!L) return trace(ctx, st.outline);
+  ctx.beginPath(); for (const l of L) { l.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); }
+}
+const cutBounds = (st, m = 0) => bounds(lines(st)?.flat() || sample(st.outline), m);
+const partBounds = (st, m = 0) => cutBounds({ flat: st.flat, outline: st.outline }, m); // the whole part, whatever gets cut
+
+function checker(ctx, box, step = 5) { // on screen only: shows where a sticker is transparent
+  ctx.fillStyle = '#fff'; ctx.fillRect(box.x, box.y, box.w, box.h); ctx.fillStyle = '#d5dde2'; ctx.beginPath();
+  for (let x = Math.floor(box.x / step); x * step < box.x + box.w; x++) for (let y = Math.floor(box.y / step); y * step < box.y + box.h; y++) if ((x + y) & 1) ctx.rect(x * step, y * step, step, step);
+  ctx.fill();
+}
+function paintArt(ctx, st, box) { // everything in mm
+  const a = st.art;
+  if (!st.clear) { ctx.fillStyle = st.color; ctx.fillRect(box.x, box.y, box.w, box.h); }
+  if (a) { ctx.save(); ctx.translate(a.x, a.y); ctx.rotate(a.rot * Math.PI / 180); if (a.flip) ctx.scale(-1, 1); const h = a.w * a.ratio; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(a.img, -a.w / 2, -h / 2, a.w, h); ctx.restore(); return; }
+  if (st.clear) return;
+  // no artwork yet: a 10 mm grid, so distortion is easy to see and to measure on a paper print
+  ctx.fillStyle = 'rgba(255,255,255,.2)';
+  for (let x = Math.floor(box.x / 10); x * 10 < box.x + box.w; x++) for (let y = Math.floor(box.y / 10); y * 10 < box.y + box.h; y++) if ((x + y) & 1) ctx.fillRect(x * 10, y * 10, 10, 10);
+  ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = .7; ctx.beginPath(); ctx.moveTo(-400, 0); ctx.lineTo(400, 0); ctx.moveTo(0, -400); ctx.lineTo(0, 400); ctx.stroke();
+}
+function render(st, ppm, bleed, pad = 0) { // bleed 0 = preview: the 3D mesh already ends at the mask edge
+  const box = bleed ? cutBounds(st, bleed + pad) : partBounds(st, pad), cv = document.createElement('canvas'); ppm = Math.min(ppm, 6000 / Math.max(box.w, box.h));
+  cv.width = Math.ceil(box.w * ppm); cv.height = Math.ceil(box.h * ppm); const x = cv.getContext('2d');
+  x.scale(cv.width / box.w, cv.height / box.h); x.translate(-box.x, -box.y); bleed || st.cut?.length ? traceCut(x, st) : trace(x, st.outline); x.fillStyle = '#000'; x.fill('evenodd');
+  if (bleed) { x.lineJoin = 'round'; x.lineWidth = bleed * 2; x.stroke(); }
+  x.globalCompositeOperation = 'source-in'; // needs one single paint call
+  const art = document.createElement('canvas'); art.width = cv.width; art.height = cv.height; const y = art.getContext('2d');
+  if (st.warp) y.drawImage(st.warp(box, art.width, art.height), 0, 0); else { y.scale(cv.width / box.w, cv.height / box.h); y.translate(-box.x, -box.y); paintArt(y, st, box); }
+  x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(art, 0, 0); return { cv, box };
+}
+const jpeg = async cv => { const w = document.createElement('canvas'); w.width = cv.width; w.height = cv.height; const x = w.getContext('2d'); x.drawImage(cv, 0, 0); x.globalCompositeOperation = 'destination-over';
+  for (const r of [1, 3, 8]) for (let a = 0; a < 8; a++) x.drawImage(cv, Math.cos(a * Math.PI / 4) * r, Math.sin(a * Math.PI / 4) * r); // colour runs past the soft edges, so the mask below leaves no white fringe
+  x.fillStyle = '#fff'; x.fillRect(0, 0, w.width, w.height); return new Uint8Array(await (await new Promise(r => w.toBlob(r, 'image/jpeg', .94))).arrayBuffer()); };
+async function alpha(cv) { // the see-through part of the picture, as a PDF soft mask
+  const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, a = new Uint8Array(d.length / 4); for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3];
+  return new Uint8Array(await new Response(new Blob([a]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+}
+const ascii = s => s.normalize('NFD').replace(/[^\x20-\x7e]/g, '').replace(/[\\()]/g, '\\$&');
+
+async function makePDF(stickers, maskName) {
+  const objs = [null, null, null], add = (head, data) => objs.push({ head, data }); // 1 catalog, 2 pages, 3 font
+  const pages = [], enc = new TextEncoder();
+  for (const [si, st] of stickers.entries()) {
+    const { cv, box } = render(st, DPI / 25.4, BLEED, 1), soft = add(`/Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceGray/BitsPerComponent 8/Filter/FlateDecode`, await alpha(cv)), img = add(`/Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/SMask ${soft} 0 R`, await jpeg(cv));
+    const M = 10, FOOT = 26; let W = 210, H = 297, land = false; const fits = (w, h) => box.w <= w - 2 * M && box.h <= h - 2 * M - FOOT;
+    if (!fits(W, H) && fits(H, W)) { [W, H] = [H, W]; land = true; }
+    const aw = W - 2 * M, ah = H - 2 * M - FOOT, ov = 10, cols = box.w <= aw ? 1 : Math.ceil((box.w - ov) / (aw - ov)), rows = box.h <= ah ? 1 : Math.ceil((box.h - ov) / (ah - ov));
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const ox = cols > 1 ? M - c * (aw - ov) : (W - box.w) / 2, oy = rows > 1 ? M - r * (ah - ov) : M + (ah - box.h) / 2; // page position of the box corner, y down
+      const X = x => n((x - box.x + ox) * K), Y = y => n((H - (y - box.y + oy)) * K), mm = v => n(v * K);
+      let s = `q ${mm(M)} ${mm(H - M - ah)} ${mm(aw)} ${mm(ah)} re W n\nq ${mm(box.w)} 0 0 ${mm(box.h)} ${X(box.x)} ${Y(box.y + box.h)} cm /Im Do Q\n`;
+      let cut = ''; const L = lines(st); if (L) for (const l of L) cut += l.map((p, i) => `${X(p[0])} ${Y(p[1])} ${i ? 'l' : 'm'}\n`).join('') + 'h\n'; else curve(st.outline).forEach(([a, b, d, e], i) => { if (!i) cut += `${X(a[0])} ${Y(a[1])} m\n`; cut += `${X(b[0])} ${Y(b[1])} ${X(d[0])} ${Y(d[1])} ${X(e[0])} ${Y(e[1])} c\n`; }); s += `1 1 1 RG ${mm(.9)} w\n${cut}h S\n0.78 0.06 0.18 RG ${mm(.25)} w\n${cut}h S\n`; // white halo keeps the line visible on any artwork
+      s += 'Q\n';
+      const T = (x, y, size, t) => `BT /F ${size} Tf 0.06 0.13 0.18 rg ${mm(x)} ${mm(y)} Td (${ascii(t)}) Tj ET\n`, b = 13;
+      s += `0.06 0.13 0.18 RG ${mm(.25)} w ${mm(M)} ${mm(b)} m ${mm(M + 100)} ${mm(b)} l S\n`; for (let i = 0; i <= 10; i++) s += `${mm(M + i * 10)} ${mm(b)} m ${mm(M + i * 10)} ${mm(b + (i % 5 ? 2 : 4))} l S\n`;
+      s += T(M, b - 4.5, 7.5, 'This line must measure 100 mm. Print at 100% / Actual size, never "Fit to page".');
+      s += T(M, b + 14, 12, `${si + 1}. ${st.name}`) + T(M, b + 8.5, 7.5, `${maskName}   ${st.w.toFixed(0)} x ${st.h.toFixed(0)} mm   up is up   red = cut${rows * cols > 1 ? `   sheet ${r * cols + c + 1} of ${rows * cols}, overlap 10 mm` : ''}`);
+      const content = add('', enc.encode(s)); pages.push(add(`/Type/Page/Parent 2 0 R/MediaBox[0 0 ${mm(W)} ${mm(H)}]/Resources<</XObject<</Im ${img} 0 R>>/Font<</F 3 0 R>>>>/Contents ${content} 0 R`));
+    }
+  }
+  objs[0] = { head: '/Type/Catalog/Pages 2 0 R' }; objs[1] = { head: `/Type/Pages/Count ${pages.length}/Kids[${pages.map(p => p + ' 0 R').join(' ')}]` }; objs[2] = { head: '/Type/Font/Subtype/Type1/BaseFont/Helvetica' };
+  const parts = [], off = []; let len = 0; const put = d => { d = typeof d === 'string' ? enc.encode(d) : d; parts.push(d); len += d.length; };
+  put('%PDF-1.4\n'); objs.forEach((o, i) => { off.push(len); put(`${i + 1} 0 obj\n<<${o.head}${o.data ? `/Length ${o.data.length}` : ''}>>\n`); if (o.data) { put('stream\n'); put(o.data); put('\nendstream\n'); } put('endobj\n'); });
+  const xr = len; put(`xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${off.map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<</Size ${objs.length + 1}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);
+  return new Blob(parts, { type: 'application/pdf' });
+}
+
+function makeSVG(stickers) {
+  let x = 5, H = 0, body = ''; const esc = s => s.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+  for (const [i, st] of stickers.entries()) {
+    const { cv, box } = render(st, DPI / 25.4, BLEED, 1), d = lines(st) ? lines(st).map(l => `M${l.map(p => p.map(n).join(' ')).join('L')}Z`).join('') : curve(st.outline).map(([a, b, c, e], k) => `${k ? '' : `M${a.map(n)}`}C${b.map(n)} ${c.map(n)} ${e.map(n)}`).join('') + 'Z';
+    body += `<g id="sticker-${i + 1}" transform="translate(${n(x - box.x)} ${n(5 - box.y)})"><title>${esc(st.name)}</title><image id="art-${i + 1}" x="${n(box.x)}" y="${n(box.y)}" width="${n(box.w)}" height="${n(box.h)}" preserveAspectRatio="none" href="${cv.toDataURL('image/png')}"/><path id="cut-${i + 1}" d="${d}" fill="none" stroke="#c8102e" stroke-width=".25"/>`;
+    body += '</g>\n'; x += box.w + 5; H = Math.max(H, box.h + 10);
+  }
+  return new Blob([`<svg xmlns="http://www.w3.org/2000/svg" width="${n(x)}mm" height="${n(H)}mm" viewBox="0 0 ${n(x)} ${n(H)}">\n${body}</svg>`], { type: 'image/svg+xml' });
+}
+
+Object.assign(M.exporter, { BLEED, curve, sample, bounds, trace, traceCut, cutBounds, partBounds, checker, paintArt, render, makePDF, makeSVG });
+})();
+// store.js
+(() => {
+// Keeps the design in this browser (IndexedDB): one JSON text plus the original image files.
+const tags = new WeakMap(); // image element -> { key, blob }
+let db, chain = Promise.resolve();
+const done = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+
+async function show(blob, key) { const img = new Image(); img.src = URL.createObjectURL(blob); await img.decode(); tags.set(img, { key, blob }); return img; }
+const picture = async file => show(new Blob([await file.arrayBuffer()], { type: file.type }), `img-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`); // own copy, so moving the file later does no harm
+const tag = img => tags.get(img);
+
+async function read() { // throws where the browser gives the page no storage
+  const o = indexedDB.open('crease', 1); o.onupgradeneeded = () => o.result.createObjectStore('kv'); db = await done(o);
+  const get = k => done(db.transaction('kv').objectStore('kv').get(k)), text = await get('design'); if (!text) return null;
+  const data = JSON.parse(text), seen = new Map(), items = [...data.stickers.map(s => s.art), ...(data.full?.layers || [])].filter(Boolean); let missing = 0;
+  for (const it of items) { if (!seen.has(it.img)) { let img = null; try { img = await show(await get(it.img), it.img); } catch { missing++; } seen.set(it.img, img); } it.img = seen.get(it.img); }
+  for (const s of data.stickers) if (s.art && !s.art.img) s.art = null;
+  if (data.full) data.full.layers = data.full.layers.filter(l => l.img);
+  return { data, missing };
+}
+function write(text, pics) { // all or nothing, one write at a time
+  const run = () => new Promise((ok, no) => {
+    const t = db.transaction('kv', 'readwrite'), kv = t.objectStore('kv'), q = kv.getAllKeys(); t.oncomplete = () => ok(); t.onabort = t.onerror = () => no(t.error);
+    q.onsuccess = () => { const have = new Set(q.result); for (const [k, b] of pics) if (!have.has(k)) kv.put(b, k); for (const k of have) if (k !== 'design' && !pics.has(k)) kv.delete(k); kv.put(text, 'design'); };
+  });
+  return chain = chain.catch(() => {}).then(run);
+}
+const wipe = () => chain = chain.catch(() => {}).then(() => done(db.transaction('kv', 'readwrite').objectStore('kv').clear()));
+
+Object.assign(M.store, { picture, tag, read, write, wipe });
+})();
+// fullui.js
+(() => {
+// Editor for full mask mode: a stack of images on the unfolded mask.
+const { unfold, drawLayer, drawDesign, Warper } = M.fullmask;
+const { fit, locate, toImage, toSheet, outline, forget } = M.decal;
+const { contour, raster, MARGIN, PPM } = M.contour;
+const { BLEED, checker, bounds, paintArt, traceCut, partBounds } = M.exporter;
+const { picture } = M.store;
+const $ = id => document.getElementById(id), MAX = 1500, TRUE_MAX = 240, n = v => (+v).toFixed(2);
+
+class FullMode {
+  constructor({ view, mask, stickers, changed }) { Object.assign(this, { view, mask, stickers, changed, layers: [], sel: null, color: '#ffffff', clear: false, trim: false, margin: MARGIN, seams: true, F: { s: 1, x: 0, y: 0 }, held: null, cv: document.createElement('canvas') }); this.cx = $('flat').getContext('2d'); }
+  open() { // first visit: unfold the mask
+    if (!this.full) { this.full = unfold(this.mask); this.shape = new Path2D(); for (const l of this.full.loops) { l.forEach((p, i) => i ? this.shape.lineTo(...p) : this.shape.moveTo(...p)); this.shape.closePath(); } this.view.setPatch('full', this.mask, this.full, this.full.box); }
+    this.repaint();
+  }
+  limit(l) { return l?.stick ? Math.round(TRUE_MAX / Math.max(1, l.ratio)) : MAX; } // past this an image cannot stay true
+  size(l, w) { l.w = Math.max(5, Math.min(this.limit(l), w)); }
+  fitAll(fast) { for (const l of this.layers) if (l.on && l.stick) fit(this.full, this.mask, l, fast); }
+  soon() { if (this.q) return; this.q = requestAnimationFrame(() => { this.q = 0; if (this.sel) { this.repaint(true); this.changed(true); } }); } // at most one redraw per frame
+  setStick(on) { const l = this.sel; l.stick = on; this.size(l, l.w); this.update(); }
+  repaint(fast) { // 3D preview; lighter while dragging
+    this.fitAll(fast);
+    this.cuts = null; if (this.trim && !fast) { this.cuts = new Path2D(); for (const p of this.pieces()) for (const l of this.onSheet(p)) { l.forEach((q, i) => i ? this.cuts.lineTo(...q) : this.cuts.moveTo(...q)); this.cuts.closePath(); } }
+    drawDesign(this.full, this.layers, this.clear || (this.trim && fast) ? null : this.color, fast ? 2.5 : 5, this.cv, false, this.cuts); this.view.setArt('full', this.cv); this.view.items.get('full').on = true; this.view.draw();
+  }
+  async add(files, note) {
+    for (const f of files) {
+      let img; try { img = await picture(f); } catch { note(`${f.name} could not be opened. Use a PNG, JPG, WebP or SVG.`); continue; }
+      const px = img.naturalWidth || 300, ratio = (img.naturalHeight || px) / px, w = Math.min(100, 100 / ratio), k = this.layers.length % 5;
+      this.sel = { id: Math.random(), name: f.name.replace(/\.\w+$/, ''), img, px, ratio, w, x: k * 12, y: -150 + k * 12, rot: 0, flip: false, on: true, stick: true, vector: f.type.includes('svg') }; this.layers.push(this.sel);
+    }
+    this.update();
+  }
+  update() { this.repaint(); this.changed(); }
+  cover() { const l = this.sel; l.stick = false; const xs = this.full.loops.flat().filter(p => p[0] <= this.full.shellRight + 1), x = xs.map(p => p[0]), y = xs.map(p => p[1]), a = Math.min(...x), b = Math.max(...x), c = Math.min(...y), d = Math.max(...y); l.rot = 0; l.x = (a + b) / 2; l.y = (c + d) / 2; l.w = Math.min(MAX, Math.max(b - a, (d - c) / l.ratio) + 2 * BLEED); this.update(); }
+  mirror() { const l = this.sel; this.sel = { ...l, id: Math.random(), name: l.name + ' copy', x: -l.x, rot: -l.rot, geo: null }; // the place is mirrored, not the picture, so text stays readable
+    this.layers.push(this.sel); this.update(); }
+  move(d) { const i = this.layers.indexOf(this.sel), j = i + d; if (j < 0 || j >= this.layers.length) return; [this.layers[i], this.layers[j]] = [this.layers[j], this.layers[i]]; this.update(); }
+  remove() { const l = this.sel; if (!this.layers.some(o => o !== l && o.img === l.img)) forget(l.img); const i = this.layers.indexOf(this.sel); this.layers.splice(i, 1); this.sel = null; this.update(); }
+
+  /* sheet */
+  local(l, [x, y]) { if (l.stick) return l.geo ? toImage(this.full, l, x, y) : [1e9, 1e9]; const a = -l.rot * Math.PI / 180, dx = x - l.x, dy = y - l.y; return [dx * Math.cos(a) - dy * Math.sin(a), dx * Math.sin(a) + dy * Math.cos(a)]; }
+  hit(p) { return [...this.layers].reverse().find(l => { if (!l.on) return false; const [x, y] = this.local(l, p); return Math.abs(x) <= l.w / 2 && Math.abs(y) <= l.w * l.ratio / 2; }); }
+  handles(l) { // four corners and the rotate handle, in sheet mm
+    const w = l.w / 2, h = w * l.ratio, a = l.rot * Math.PI / 180, put = l.stick ? (x, y) => toSheet(l, x, y) : (x, y) => [l.x + x * Math.cos(a) - y * Math.sin(a), l.y + x * Math.sin(a) + y * Math.cos(a)];
+    const top = put(0, -h), dx = top[0] - l.x, dy = top[1] - l.y, d = Math.hypot(dx, dy) || 1, k = 26 / this.F.s; return { corners: [[-w, -h], [w, -h], [w, h], [-w, h]].map(p => put(...p)), top, rotate: [top[0] + dx / d * k, top[1] + dy / d * k] };
+  }
+  grip(p) { // which handle of the selected image is under the pointer
+    if (!this.sel?.on || !this.grips) return null; const near = q => Math.hypot(q[0] - p[0], q[1] - p[1]) * this.F.s < 14; return near(this.grips.rotate) ? 'rotate' : this.grips.corners.some(near) ? 'scale' : null;
+  }
+  bench() {
+    const c = $('flat'), x = this.cx, dpr = Math.min(devicePixelRatio || 1, 2), W = c.clientWidth, H = c.clientHeight, b = this.full.box, F = this.F; if (!W || !H) return; c.width = W * dpr; c.height = H * dpr;
+    F.s = Math.min(W / (b.w + 16), H / (b.h + 16)); F.x = W / 2 - (b.x + b.w / 2) * F.s; F.y = H / 2 - (b.y + b.h / 2) * F.s; const px = 1 / F.s;
+    x.setTransform(dpr * F.s, 0, 0, dpr * F.s, dpr * F.x, dpr * F.y);
+    x.globalAlpha = .15; for (const l of this.layers) if (l.on && !l.stick) drawLayer(x, l); x.globalAlpha = 1;
+    x.save(); x.clip(this.shape, 'evenodd'); if (this.clear) checker(x, b, 10); x.imageSmoothingQuality = 'high'; x.drawImage(this.cv, b.x, b.y, b.w, b.h); x.restore();
+    if (this.cuts) { x.strokeStyle = '#fff'; x.lineWidth = 4 * px; x.stroke(this.cuts); x.strokeStyle = '#c8102e'; x.lineWidth = 1.5 * px; x.stroke(this.cuts); }
+    if (this.seams && (!this.trim || this.split)) { // where the printed panels meet
+      x.beginPath(); const uv = this.full.uv; for (const s of this.stickers) if (s.on && s.flat) for (const l of s.flat.src) { l.forEach(([a, b, t], k) => { const i = s.flat.verts[a], j = s.flat.verts[b], X = uv[i * 2] + t * (uv[j * 2] - uv[i * 2]), Y = uv[i * 2 + 1] + t * (uv[j * 2 + 1] - uv[i * 2 + 1]); k ? x.lineTo(X, Y) : x.moveTo(X, Y); }); x.closePath(); }
+      x.strokeStyle = 'rgba(255,255,255,.7)'; x.lineWidth = 2.5 * px; x.stroke(); x.setLineDash([4 * px, 4 * px]); x.strokeStyle = '#0b4da2'; x.lineWidth = px; x.stroke(); x.setLineDash([]);
+    }
+    x.strokeStyle = '#10222e'; x.lineWidth = 2 * px; x.stroke(this.shape);
+    const l = this.sel; this.grips = null; if (l?.on && (!l.stick || l.geo)) {
+      const g = this.grips = this.handles(l), p = new Path2D(); if (l.stick) p.addPath(outline(l)); else { g.corners.forEach((q, i) => i ? p.lineTo(...q) : p.moveTo(...q)); p.closePath(); } p.moveTo(...g.top); p.lineTo(...g.rotate);
+      x.strokeStyle = '#fff'; x.lineWidth = 4 * px; x.stroke(p); x.strokeStyle = '#c8102e'; x.lineWidth = 1.75 * px; x.stroke(p);
+      x.fillStyle = '#fff'; x.lineWidth = 2 * px; for (const [a, e] of g.corners) { x.beginPath(); x.rect(a - 5 * px, e - 5 * px, 10 * px, 10 * px); x.fill(); x.stroke(); } x.beginPath(); x.arc(...g.rotate, 6 * px, 0, 7); x.fill(); x.stroke();
+    }
+  }
+  at(e) { const r = $('flat').getBoundingClientRect(); return [(e.clientX - r.left - this.F.x) / this.F.s, (e.clientY - r.top - this.F.y) / this.F.s]; }
+  down(e) {
+    const p = this.at(e), g = this.grip(p), l = g ? this.sel : this.hit(p); if (l !== this.sel) { this.sel = l || null; this.changed(); } if (!l) return;
+    this.held = { g: g || 'move', p, w: l.w, rot: l.rot, d: Math.hypot(p[0] - l.x, p[1] - l.y), a: Math.atan2(p[1] - l.y, p[0] - l.x) }; $('flat').setPointerCapture(e.pointerId);
+  }
+  drag(e) {
+    const p = this.at(e), h = this.held, l = this.sel; if (!h) { const g = this.grip(p); $('flat').style.cursor = g === 'rotate' ? 'grab' : g ? 'nwse-resize' : this.hit(p) ? 'move' : 'default'; return; }
+    if (h.g === 'move') { l.x += p[0] - h.p[0]; l.y += p[1] - h.p[1]; h.p = p; }
+    else if (h.g === 'scale') this.size(l, h.w * Math.hypot(p[0] - l.x, p[1] - l.y) / (h.d || 1));
+    else { let r = h.rot + (Math.atan2(p[1] - l.y, p[0] - l.x) - h.a) * 180 / Math.PI; r = ((r + 180) % 360 + 360) % 360 - 180; if (e.shiftKey) r = Math.round(r / 15) * 15; l.rot = Math.round(r); }
+    this.soon();
+  }
+  up() { if (this.held) { this.held = null; this.update(); } }
+  wheel(e) { const l = this.sel; if (!l) return; const p = this.at(e), w = l.w; this.size(l, w * Math.exp(-e.deltaY * .0015)); if (!l.stick) { const k = l.w / w; l.x = p[0] + (l.x - p[0]) * k; l.y = p[1] + (l.y - p[1]) * k; } this.soon(); clearTimeout(this.t); this.t = setTimeout(() => this.update(), 200); }
+  /* dragging on the 3D mask */
+  grab(hit) { const l = this.sel; if (!l?.stick || !l.on) return false; const p = this.spot(hit); if (this.hit(p) !== l) return false; this.from = [p[0] - l.x, p[1] - l.y]; return true; }
+  pull(hit) { const p = this.spot(hit), l = this.sel; l.x = p[0] - this.from[0]; l.y = p[1] - this.from[1]; this.soon(); }
+  key(e) { const l = this.sel, s = e.shiftKey ? 10 : 1, m = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key]; if (!l) return; if (m) { l.x += m[0]; l.y += m[1]; } else if (e.key === 'Delete' || e.key === 'Backspace') return e.preventDefault(), this.remove(); else return; e.preventDefault(); this.update(); }
+  spot(hit) { return [0, 1].map(a => hit.bary.reduce((t, w, k) => t + w * this.full.uv[this.mask.idx[hit.face * 3 + k] * 2 + a], 0)); } // clicked point on the mask -> sheet
+
+  /* cutting around the artwork */
+  pieces() { // one sticker per image, or per group of overlapping images; what follows the flat sheet is cut out of the panels
+    const L = this.layers.filter(l => l.on), m = this.margin, ready = this.stickers.filter(s => s.on && s.flat), key = JSON.stringify([m, L.map(l => [l.id, l.x, l.y, l.w, l.rot, l.flip, l.stick]), ready.map(s => [s.id, s.area, s.outline])]); if (this.pk === key) return this.ps;
+    this.fitAll(); const old = this.seen || new Map(), seen = this.seen = new Map(), once = (k, make) => { const v = old.has(k) ? old.get(k) : make(); seen.set(k, v); return v; }, id = l => [l.id, l.x, l.y, l.w, l.rot, l.stick].join(); // slow parts are kept while an image stays put
+    const pts = new Map(L.map(l => { const q = this.sheetPoint(l), w = l.w / 2, h = w * l.ratio; return [l, once(id(l), () => Array.from({ length: 81 }, (_, i) => q((i % 9 / 4 - 1) * w, ((i / 9 | 0) / 4 - 1) * h)))]; }));
+    const touch = (a, b) => pts.get(b).some(p => { const [x, y] = this.local(a, p); return Math.abs(x) < a.w / 2 + m && Math.abs(y) < a.w * a.ratio / 2 + m; }), groups = [];
+    for (const l of L) { const hit = groups.filter(g => g.some(o => touch(o, l) || touch(l, o))); for (const g of hit) groups.splice(groups.indexOf(g), 1); groups.push([...hit.flat(), l]); }
+    const out = [], rest = [];
+    for (const g of groups) {
+      const one = g.length === 1 && g[0], host = g.every(l => l.stick) && (one || once(g.map(id).join('|'), () => this.host(g, pts))); if (!host) { rest.push(...g); continue; }
+      const o = host.geo.off, a = host.rot * Math.PI / 180, w = one.w / 2, h = w * one.ratio;
+      const box = bounds(one ? [[-w, -h], [w, -h], [w, h], [-w, h]].map(([x, y]) => [x * Math.cos(a) - y * Math.sin(a) + o[0], x * Math.sin(a) + y * Math.cos(a) + o[1]]) : host.points.map(p => [p[0] + o[0], p[1] + o[1]]), m + 3), flat = host.geo;
+      const st = { name: one ? one.name : `${g.at(-1).name} + ${g.length - 1} more`, flat, layers: this.layers.filter(l => g.includes(l)) }; if (one) st.art = { ...one, x: o[0], y: o[1] };
+      this.shapeOf(st, box, null); if (st.cut.length) out.push(st);
+    }
+    this.split = rest.length > 0; const R = this.layers.filter(l => rest.includes(l));
+    if (R.length) { const d = drawDesign(this.full, R, null, PPM); for (const s of ready) { const st = { name: s.name, flat: s.flat, outline: s.outline, layers: R }; this.shapeOf(st, partBounds(st, 2), d, st); if (st.cut.length) out.push(st); } }
+    this.pk = key; return this.ps = out;
+  }
+  sheetPoint(l) { const a = l.rot * Math.PI / 180; return l.stick ? (x, y) => toSheet(l, x, y) : (x, y) => [l.x + x * Math.cos(a) - y * Math.sin(a), l.y + x * Math.sin(a) + y * Math.cos(a)]; }
+  host(g, pts) { // one flat piece of mask that holds the whole group, if it is small enough to lie flat
+    const all = g.flatMap(l => pts.get(l)).filter(p => locate(this.full, ...p)); if (!all.length) return null; const b = bounds(all); let r = Math.hypot(b.w, b.h) / 2;
+    for (let z = 0; z < 4 && r < 170; z++, r *= 1.3) { const p = { x: b.x + b.w / 2, y: b.y + b.h / 2, w: r * Math.SQRT2, ratio: 1, rot: 0, geo: null }; const reach = () => (p.points = all.map(q => toImage(this.full, p, ...q))).every(q => Math.hypot(...q) <= r + 1);
+      fit(this.full, this.mask, p, true); if (!reach()) continue; p.geo = null; fit(this.full, this.mask, p); if (p.geo.stretch > .15) return null; if (reach()) return p; } // rough check first, the exact fit is slow
+    return null;
+  }
+  shapeOf(st, box, design, part) { // trace the cut line of one piece
+    const wp = this.wp ??= new Warper(this.full); let art, there;
+    if (st.art) art = raster(box, x => paintArt(x, { art: st.art, clear: true }, box)); else wp.load(design || drawDesign(this.full, st.layers, null, PPM), true);
+    const w = art?.w || Math.ceil(box.w * PPM), h = art?.h || Math.ceil(box.h * PPM), draw = wp.mesh(st.flat, box, w, h), read = cv => raster({ x: 0, y: 0, w: w / PPM, h: h / PPM }, x => { x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(cv, 0, 0); }).a;
+    art ||= { a: read(draw(0)) }; there = part ? raster(box, x => { traceCut(x, part); x.fill('evenodd'); }).a : read(draw(1));
+    st.cut = contour(art.a, there.map(v => v > 127), w, h, box, this.margin); if (st.cut.length) { const b = bounds(st.cut.flat()); st.w = b.w; st.h = b.h; }
+  }
+  onSheet(p) { // cut line of a piece -> sheet
+    const f = p.flat, to = f.sheet || ((i => { f.verts.forEach((v, k) => { i[k * 2] = this.full.uv[v * 2]; i[k * 2 + 1] = this.full.uv[v * 2 + 1]; }); return i; })(new Float32Array(f.verts.length * 2)));
+    const find = (x, y) => { for (const r of [0, .3, .8]) for (let a = 0; a < (r ? 8 : 1); a++) { const h = locate(f, x + Math.cos(a * Math.PI / 4) * r, y + Math.sin(a * Math.PI / 4) * r); if (h) return [0, 1].map(k => h.bary.reduce((s, q, j) => s + q * to[f.tri[h.face * 3 + j] * 2 + k], 0)); } return null; };
+    return p.cut.map(l => l.flatMap((q, i) => { const n = l[(i + 1) % l.length], k = Math.max(1, Math.ceil(Math.hypot(n[0] - q[0], n[1] - q[1]) / 4)); return Array.from({ length: k }, (_, j) => find(q[0] + (n[0] - q[0]) * j / k, q[1] + (n[1] - q[1]) * j / k)).filter(Boolean); })).filter(l => l.length > 2);
+  }
+
+  /* output */
+  async print(make) { // hand each panel a way to pull its artwork out of the design
+    this.fitAll();
+    const b = this.full.box, ppm = Math.min(12, 8000 / b.w), w = new Warper(this.full), load = layers => { if (w.has !== layers) w.load(drawDesign(this.full, layers, this.clear ? null : this.color, ppm, undefined, true), this.clear); w.has = layers; };
+    try {
+      if (this.trim) return await make(this.pieces().map(p => ({ ...p, color: this.color, clear: this.clear, warp: p.art ? null : (box, W, H) => { load(p.layers); return w.panel(p.flat, box, W, H); } })));
+      load(this.layers);
+      return await make(this.stickers.filter(s => s.on && s.flat).map(s => ({ ...s, cut: null, w: partBounds(s).w, h: partBounds(s).h, warp: (box, W, H) => w.panel(s.flat, box, W, H) }))); } finally { w.free(); }
+  }
+  svg() {
+    this.fitAll();
+    const b = this.full.box, cv = drawDesign(this.full, this.layers, this.clear ? null : this.color, Math.min(8, 6000 / b.w), undefined, true), d = this.full.loops.map(l => `M${l.map(p => p.map(n).join(' ')).join('L')}Z`).join('');
+    return new Blob([`<svg xmlns="http://www.w3.org/2000/svg" width="${n(b.w)}mm" height="${n(b.h)}mm" viewBox="${n(b.x)} ${n(b.y)} ${n(b.w)} ${n(b.h)}"><title>Full mask design sheet. For design, not for cutting vinyl.</title><clipPath id="mask"><path clip-rule="evenodd" d="${d}"/></clipPath><image clip-path="url(#mask)" x="${n(b.x)}" y="${n(b.y)}" width="${n(b.w)}" height="${n(b.h)}" preserveAspectRatio="none" href="${cv.toDataURL('image/png')}"/><path id="outline" d="${d}" fill="none" stroke="#10222e" stroke-width=".6"/></svg>`], { type: 'image/svg+xml' });
+  }
+}
+
+Object.assign(M.fullui, { FullMode });
+})();
+// app.js
+(() => {
+const { buildMask } = M.masks;
+const { flatten, raycast, inside } = M.flatten;
+const { View } = M.view3d;
+const { FullMode } = M.fullui;
+const { silhouette } = M.fullmask;
+const { sample, bounds, trace, traceCut, cutBounds, partBounds, paintArt, checker, render, makePDF, makeSVG, BLEED } = M.exporter;
+const { contour, raster, MARGIN } = M.contour;
+const { picture, tag, read, write, wipe } = M.store;
+const $ = id => document.getElementById(id);
+const say = t => $('say').textContent = t;
+const mirrorPts = pts => pts.map(([x, y]) => [-x, y]).reverse(), oval = (a, b) => Array.from({ length: 8 }, (_, i) => [a * Math.cos(i * Math.PI / 4), b * Math.sin(i * Math.PI / 4)]);
+// Panels run past the mask on purpose: the cut line is trimmed to the real edge (see cutLoops).
+// Flat mm around the anchor, x right, y down, seen from outside; the left side has the face on its left.
+const D = Math.SQRT1_2;
+const SIDE = [[-74, -69], [5, -67], [80, -67], [86, 5], [82, 80], [10, 112], [-40, 145], [-84, 140], [-84, 60], [-76, -20]];
+const TEMPLE = [[-108, -2], [-68, -36], [0, -44], [82, -44], [88, 0], [82, 40], [0, 41], [-48, 44], [-62, 80], [-116, 84]];
+const PRESETS = [
+  ['Forehead', '#0b4da2', [0, 70, 400], [0, 0, -1], [[-56, -50], [0, -50], [56, -50], [52, 0], [52, 60], [0, 62], [-52, 60], [-52, 0]]],
+  ['Crown', '#0b4da2', [0, 425, 340], [0, -D, -D], [[-50, 34], [0, 30], [50, 34], [48, -20], [49, -95], [50, -165], [0, -167], [-50, -165], [-49, -95], [-48, -20]]],
+  ['Left temple', '#c8102e', [310, 280, -10], [-.8, -.6, 0], TEMPLE],
+  ['Right temple', '#c8102e', [-310, 280, -10], [.8, -.6, 0], mirrorPts(TEMPLE)],
+  ['Left side', '#10222e', [400, -2, -31], [-1, 0, 0], SIDE],
+  ['Right side', '#10222e', [-400, -2, -31], [1, 0, 0], mirrorPts(SIDE)],
+  ['Chin', '#0b4da2', [0, -100, 400], [0, 0, -1], [[-78, -75], [0, -48], [78, -75], [82, 0], [50, 75], [0, 82], [-50, 75], [-82, 0]]],
+  ['Back plate', '#0b4da2', [0, 45, -400], [0, 0, 1], [[-55, -110], [0, -112], [55, -110], [55, 0], [55, 110], [0, 112], [-55, 110], [-55, 0]]],
+];
+let mode = 'panels', full = null, stash = null; // stash: saved full mask design, until that mode is opened
+let nid = 1, mask, view, sel, placing = null;
+const make = (name, color, o, d, outline) => ({ id: nid++, name, color, ray: { o, d }, outline: outline.map(p => [...p]), base: outline.map(p => [...p]), on: true, art: null });
+const stickers = PRESETS.map(p => make(...p));
+
+function reflow(s) { // geometry changed: flatten again
+  const hit = raycast(mask, s.ray.o, s.ray.d); s.lost = !hit; if (!hit) { s.flat = null; view.drop(s.id); return; }
+  const poly = sample(s.outline); s.flat = flatten(mask, hit, poly); s.hit = hit; s.local = null;
+  s.box = partBounds(s, 1); view.setPatch(s.id, mask, s.flat, s.box); repaint(s);
+}
+function cutAround(s) { // s.cut: the line around the artwork, or null to cut the whole part
+  s.cut = null; if (s.trim && s.art) { const box = partBounds(s, 2), { a, w, h } = raster(box, x => paintArt(x, { ...s, clear: true }, box)); s.cut = contour(a, raster(box, x => { traceCut(x, s); x.fill('evenodd'); }).a.map(v => v > 127), w, h, box, s.margin ?? MARGIN); }
+  const b = cutBounds(s); s.w = b.w; s.h = b.h;
+}
+const prints = s => s.on && s.flat && !(s.trim && !s.cut?.length); // cutting around artwork needs artwork
+function repaint(s) { if (!s.flat) return; cutAround(s); view.setArt(s.id, render(s, 5, 0, 1).cv); view.items.get(s.id).on = s.on && mode === 'panels'; view.draw(); touch(); }
+async function loadMask() { // panels are fitted one at a time so the page stays usable
+  mask = buildMask(); view.setMask(mask);
+  ui(); view.draw();
+  for (const s of [...stickers]) { await new Promise(r => setTimeout(r)); if (!s.flat && stickers.includes(s)) { reflow(s); ui(); } }
+  if (mode === 'full') { full.repaint(); ui(); } // artwork that falls back to panels had to wait for them
+}
+const verdict = s => s.stretch < .03 ? ['Lies flat', '#2c8a57'] : s.stretch < .08 ? ['Heat and stretch', '#d99a00'] : ['Too curved for one piece', '#c8102e'];
+
+// Right panel, one step at a time: type -> parts -> detail (separate panels) or type -> sheet -> image (full mask).
+let screen = 'type';
+const TEXT = { type: ['', 'What are you making?'], parts: ['Separate panels', 'Pick a part'], detail: ['Separate panels', ''], sheet: ['Full mask', 'Images'], image: ['Full mask', ''] };
+const HELPS = { type: 'Drag to turn, scroll to zoom.', parts: 'Click a part on the mask to open it.', detail: 'Drag to turn, scroll to zoom.', sheet: 'Click an image on the mask to open it.', image: 'Drag the image to move it. Drag anywhere else to turn the mask.' };
+const help = () => say(HELPS[screen]), icon = n => `<svg class="i" aria-hidden="true"><use href="#${n}"/></svg>`;
+function go(s) {
+  const moved = s !== screen; screen = s; document.body.dataset.screen = s;
+  for (const e of document.querySelectorAll('[data-on]')) e.hidden = !e.dataset.on.split(' ').includes(s);
+  $('over').textContent = TEXT[s][0]; $('title').textContent = s === 'image' ? full.sel.name : TEXT[s][1];
+  if (moved) { held = null; if (!placing) help(); }
+}
+function back() { if (placing) endPlace(); if (screen === 'image') { full.sel = null; return ui(); } go(screen === 'detail' ? 'parts' : 'type'); ui(); }
+function open(s, turn) { sel = s; go('detail'); ui(); if (turn) face(s); }
+function face(s) { // turn the mask so the part faces you
+  const d = s.ray.d, l = Math.hypot(...d), y0 = view.yaw, p0 = view.pitch, dy = Math.atan2(Math.sin(Math.atan2(-d[0], -d[2]) - y0), Math.cos(Math.atan2(-d[0], -d[2]) - y0)), dp = Math.max(-.6, Math.min(1.4, Math.asin(-d[1] / l))) + .08 - p0, t0 = performance.now(), T = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 450, id = face.id = {};
+  const step = () => { if (face.id !== id) return; const t = Math.min(1, (performance.now() - t0) / T), e = 1 - (1 - t) ** 3; view.yaw = y0 + dy * e; view.pitch = p0 + dp * e; view.draw(); if (t < 1) requestAnimationFrame(step); }; step();
+}
+async function setMode(m) {
+  if (!mask) return;
+  if (placing) endPlace();
+  if (m === 'full') {
+    if (!full) { say('Unfolding the mask…'); await new Promise(r => setTimeout(r, 30)); if (!full) { full = new FullMode({ view, mask, stickers, changed: light => light ? fullPanel() : ui() }); if (stash) Object.assign(full, stash, { margin: stash.margin ?? MARGIN }); $('fseams').checked = full.seams; } }
+    mode = m; full.open(); view.heat = false; $('heat').firstElementChild.checked = false;
+  } else { mode = m; if (full) view.items.get('full').on = false; }
+  for (const s of stickers) if (s.flat) view.items.get(s.id).on = s.on && m === 'panels';
+  go(m === 'full' ? 'sheet' : 'parts'); help(); ui(); view.draw();
+}
+function row({ pic, name, note, on, label, open, toggle }) {
+  const li = document.createElement('li'), b = document.createElement('button'), t = document.createElement('span'), c = document.createElement('input'); b.className = 'pick'; t.className = 'txt'; t.textContent = name;
+  if (note) { const s = document.createElement('small'); s.textContent = note[0]; s.style.setProperty('--c', note[1]); t.append(s); }
+  b.append(pic, t); b.insertAdjacentHTML('beforeend', icon('next')); b.onclick = open; c.type = 'checkbox'; c.checked = on; c.setAttribute('aria-label', label); c.onchange = () => toggle(c.checked); li.append(c, b); return li;
+}
+function thumb(s) { // the real cut shape with its artwork
+  const c = document.createElement('canvas'); c.width = c.height = 112; c.className = 'pic'; if (!s.flat) return c; const x = c.getContext('2d'), b = cutBounds(s), k = 104 / Math.max(b.w, b.h);
+  x.translate(56, 56); x.scale(k, k); x.translate(-b.x - b.w / 2, -b.y - b.h / 2); traceCut(x, s); x.clip('evenodd'); if (s.clear) checker(x, b, 12); if (s.art) paintArt(x, s, b); else if (!s.clear) { x.fillStyle = s.color; x.fillRect(b.x, b.y, b.w, b.h); } return c;
+}
+const slide = (id, v) => { const e = $(id); e.value = v; e.style.setProperty('--p', (e.value - e.min) / (e.max - e.min)); };
+document.addEventListener('input', e => { if (e.target.type === 'range') slide(e.target.id, e.target.value); }, true);
+
+function ui() {
+  touch();
+  if (mode === 'full') return fullList();
+  const out = stickers.some(prints); $('pdf').disabled = $('svg').disabled = !out;
+  if (screen === 'parts') $('parts').replaceChildren(...stickers.map(s => row({ pic: thumb(s), name: s.name, note: s.lost ? ['Not on this mask', '#ba1a1a'] : s.flat ? s.trim && !s.cut?.length ? ['No artwork to cut around, will not print', '#72787e'] : verdict(s.flat) : ['Fitting…', '#72787e'], on: s.on, label: `Show and print ${s.name}`, open: () => open(s, true), toggle: v => { s.on = v; repaint(s); ui(); } })));
+  $('trimall').checked = stickers.length > 0 && stickers.every(s => s.trim);
+  $('seeall').checked = stickers.length > 0 && stickers.every(s => s.clear);
+  panel();
+}
+function fullList() {
+  if (screen === 'sheet' || screen === 'image') go(full.sel ? 'image' : 'sheet');
+  $('layers').replaceChildren(...[...full.layers].reverse().map(l => { const i = new Image(); i.src = l.img.src; i.alt = ''; i.className = 'pic'; return row({ pic: i, name: l.name, on: l.on, label: `Show ${l.name}`, open: () => { full.sel = l; ui(); }, toggle: v => { l.on = v; full.update(); } }); }));
+  const waiting = stickers.some(s => s.on && !s.flat && !s.lost); $('svg').disabled = false; $('pdf').disabled = waiting || (full.trim ? !full.layers.some(l => l.on) : !stickers.some(s => s.on && s.flat)); if (full.trim) $('svg').disabled = $('pdf').disabled; fullPanel();
+}
+function fullPanel(note) {
+  touch();
+  const l = full.sel, i = full.layers.indexOf(l); for (const id of ['fcover', 'fflip', 'fmirror', 'fdel', 'fmove', 'fsize', 'frot', 'fstick']) $(id).disabled = !l; $('fup').disabled = !l || i === full.layers.length - 1; $('fdown').disabled = !l || i === 0;
+  $('fstick').checked = !!l?.stick; $('fsize').max = full.limit(l); const d = l?.stick && l.geo && !l.geo.quick ? l.geo.stretch * 100 : null;
+  $('fnote').textContent = !l?.stick ? 'Follows the flat sheet, so it bends on the mask.' : d === null ? 'Keeps its shape on the mask.' : d < 8 ? `Keeps its shape on the mask, within ${Math.max(1, Math.ceil(d))}%.` : `Too big or too curved here to stay true: up to ${Math.ceil(d)}% off. Smaller images stay truer.`;
+  slide('fsize', l ? l.w : 160); slide('frot', l ? l.rot : 0); $('fsizeo').textContent = l ? `${l.w.toFixed(0)} mm` : ''; $('froto').textContent = l ? `${l.rot}°` : ''; $('fcolor').value = full.color; $('fsee').checked = $('fcolor').disabled = !!full.clear;
+  const dpi = l && !l.vector ? l.px / l.w * 25.4 : 999; $('fwarn').textContent = dpi < 150 ? `Image prints at about ${dpi.toFixed(0)} dpi. Use a bigger file or make it smaller.` : '';
+  $('ftrim').checked = !!full.trim; $('fmarginrow').hidden = !full.trim; slide('fmargin', full.margin); $('fmargino').textContent = `${full.margin} mm`;
+  $('empty').textContent = note || (full.layers.length ? '' : 'No images yet. Add some, or drop them on the sheet.'); bench();
+}
+function panel() {
+  touch();
+  for (const id of ['name', 'fill', 'flip', 'clear', 'size', 'rot', 'move', 'mirror', 'reset', 'del', 'color', 'see', 'trim', 'file', 'area']) $(id).disabled = !sel;
+  $('dims').textContent = $('fit').textContent = $('warn').textContent = ''; if (!sel) { $('name').value = ''; return bench(); }
+  const a = sel.art; if (document.activeElement !== $('name')) $('name').value = sel.name; $('color').value = sel.color; $('trim').checked = !!sel.trim; $('marginrow').hidden = !sel.trim; slide('margin', sel.margin ?? MARGIN); $('margino').textContent = `${sel.margin ?? MARGIN} mm`; $('see').checked = $('color').disabled = !!sel.clear; slide('area', sel.area || 100); $('areao').textContent = `${sel.area || 100}%`;
+  for (const id of ['fill', 'flip', 'clear', 'size', 'rot']) $(id).disabled = !a;
+  slide('size', a ? a.w : 100); slide('rot', a ? a.rot : 0); $('sizeo').textContent = a ? `${a.w.toFixed(0)} mm` : ''; $('roto').textContent = a ? `${a.rot}°` : '';
+  if (sel.flat) {
+    const [t, c] = verdict(sel.flat), dpi = a && !a.vector ? a.px / a.w * 25.4 : 999; $('dims').textContent = `${sel.w.toFixed(0)} × ${sel.h.toFixed(0)} mm`; $('fit').textContent = `${t}, ${(sel.flat.stretch * 100).toFixed(1)}% stretch`; $('fit').style.setProperty('--c', c);
+    if (dpi < 150) $('warn').textContent = `Image prints at only ${dpi.toFixed(0)} dpi. Use a bigger file or make it smaller.`;
+  } else if (sel.lost) $('warn').textContent = 'This spot does not exist on this mask. Use Move on mask.';
+  bench();
+}
+
+/* flat bench */
+const fc = $('flat'), fx = fc.getContext('2d'); let F = { s: 3, x: 0, y: 0 }, held = null;
+function bench() {
+  if (mode === 'full') return full?.bench();
+  const dpr = Math.min(devicePixelRatio || 1, 2), W = fc.clientWidth, H = fc.clientHeight; if (!W || !H) return; fc.width = W * dpr; fc.height = H * dpr;
+  if (sel && !held) { const c = partBounds(sel), o = bounds(sel.outline), x = Math.min(c.x, Math.max(o.x, c.x - 25)) - 12, y = Math.min(c.y, Math.max(o.y, c.y - 25)) - 12, b = { x, y, w: Math.max(c.x + c.w, Math.min(o.x + o.w, c.x + c.w + 25)) + 12 - x, h: Math.max(c.y + c.h, Math.min(o.y + o.h, c.y + c.h + 25)) + 12 - y }; F.s = Math.min(W / b.w, H / b.h, 7); F.x = W / 2 - (b.x + b.w / 2) * F.s; F.y = H / 2 - (b.y + b.h / 2) * F.s; }
+  fx.setTransform(dpr * F.s, 0, 0, dpr * F.s, dpr * F.x, dpr * F.y); const px = 1 / F.s, L = -F.x * px, T = -F.y * px, R = L + W * px, B = T + H * px;
+  for (const [step, col] of [[5, '#e3ecee'], [50, '#bfd0d6']]) { fx.beginPath(); for (let x = Math.ceil(L / step) * step; x < R; x += step) { fx.moveTo(x, T); fx.lineTo(x, B); } for (let y = Math.ceil(T / step) * step; y < B; y += step) { fx.moveTo(L, y); fx.lineTo(R, y); } fx.strokeStyle = col; fx.lineWidth = px; fx.stroke(); }
+  if (!sel) return;
+  const view_ = { x: L, y: T, w: R - L, h: B - T };
+  if (sel.art) { fx.globalAlpha = .18; const a = sel.art; fx.save(); fx.translate(a.x, a.y); fx.rotate(a.rot * Math.PI / 180); if (a.flip) fx.scale(-1, 1); fx.drawImage(a.img, -a.w / 2, -a.w * a.ratio / 2, a.w, a.w * a.ratio); fx.restore(); fx.globalAlpha = 1; }
+  const path = () => held?.i >= 0 ? trace(fx, sel.outline) : traceCut(fx, sel); // plain outline while a handle is being dragged
+  fx.save(); path(); fx.clip('evenodd'); if (sel.clear) checker(fx, view_); paintArt(fx, sel, view_); fx.restore();
+  path(); fx.strokeStyle = 'rgba(200,16,46,.22)'; fx.lineWidth = BLEED * 2; fx.save(); fx.globalCompositeOperation = 'destination-over'; fx.stroke(); fx.restore();
+  trace(fx, sel.outline); fx.strokeStyle = '#8fa4ae'; fx.lineWidth = px; fx.stroke();
+  path(); fx.strokeStyle = '#fff'; fx.lineWidth = 4 * px; fx.stroke(); fx.strokeStyle = '#c8102e'; fx.lineWidth = 1.75 * px; fx.stroke();
+  for (const p of sel.outline) { fx.beginPath(); fx.arc(p[0], p[1], 6 * px, 0, 7); fx.fillStyle = '#fff'; fx.fill(); fx.strokeStyle = '#c8102e'; fx.lineWidth = 2 * px; fx.stroke(); }
+}
+const mm = e => { const r = fc.getBoundingClientRect(); return [(e.clientX - r.left - F.x) / F.s, (e.clientY - r.top - F.y) / F.s]; };
+const near = p => sel ? sel.outline.findIndex(q => Math.hypot(q[0] - p[0], q[1] - p[1]) * F.s < 13) : -1;
+fc.onpointerdown = e => { if (mode === 'full') return full.down(e); if (!sel) return; const p = mm(e), i = near(p); if (i < 0 && !sel.art) return; held = { i, p }; fc.setPointerCapture(e.pointerId); };
+fc.onpointermove = e => {
+  if (mode === 'full') return full.drag(e);
+  const p = mm(e); if (!held) { fc.style.cursor = near(p) >= 0 ? 'grab' : sel?.art ? 'move' : 'default'; return; }
+  if (held.i >= 0) sel.outline[held.i] = [Math.max(-220, Math.min(220, p[0])), Math.max(-220, Math.min(220, p[1]))]; else { sel.art.x += p[0] - held.p[0]; sel.art.y += p[1] - held.p[1]; repaint(sel); }
+  held.p = p; bench();
+};
+fc.onpointerup = fc.onpointercancel = () => { if (mode === 'full') return full.up(); if (!held) return; const i = held.i; held = null; if (i >= 0) reflow(sel); ui(); };
+fc.addEventListener('wheel', e => { e.preventDefault(); if (mode === 'full') return full.wheel(e); if (!sel?.art) return; const a = sel.art, p = mm(e), w = Math.max(5, Math.min(500, a.w * Math.exp(-e.deltaY * .0015))), k = w / a.w; a.x = p[0] + (a.x - p[0]) * k; a.y = p[1] + (a.y - p[1]) * k; a.w = w; repaint(sel); panel(); }, { passive: false });
+new ResizeObserver(bench).observe(fc);
+
+/* artwork */
+function fill(s) { const a = s.art, b = partBounds(s, BLEED); a.rot = 0; a.x = b.x + b.w / 2; a.y = b.y + b.h / 2; a.w = Math.min(500, Math.max(b.w, b.h / a.ratio)); }
+async function load(file) {
+  if (!file || !sel) return; const s = sel; let img;
+  try { img = await picture(file); } catch { $('warn').textContent = `${file.name} could not be opened. Use a PNG, JPG, WebP or SVG.`; return; }
+  const w = img.naturalWidth || 300, h = img.naturalHeight || w; s.art = { img, px: w, ratio: h / w, vector: file.type.includes('svg'), flip: false }; fill(s); repaint(s); ui();
+}
+$('file').onchange = e => { load(e.target.files[0]); e.target.value = ''; };
+const fw = $('flatwrap'); fw.ondragover = e => { e.preventDefault(); fw.classList.add('drop'); }; fw.ondragleave = () => fw.classList.remove('drop'); fw.ondrop = e => { e.preventDefault(); fw.classList.remove('drop'); mode === 'full' ? full.add([...e.dataTransfer.files], fullPanel) : load(e.dataTransfer.files[0]); };
+const art = f => () => { if (sel?.art) { f(sel.art); repaint(sel); panel(); } };
+$('fill').onclick = art(() => fill(sel)); $('flip').onclick = art(a => a.flip = !a.flip); $('clear').onclick = art(() => sel.art = null);
+$('size').oninput = art(a => a.w = +$('size').value); $('rot').oninput = art(a => a.rot = +$('rot').value);
+$('trim').onchange = e => { sel.trim = e.target.checked; repaint(sel); ui(); };
+$('trimall').onchange = e => { for (const s of stickers) { s.trim = e.target.checked; repaint(s); } ui(); };
+$('margin').oninput = () => { sel.margin = +$('margin').value; repaint(sel); panel(); };
+$('see').onchange = e => { sel.clear = e.target.checked; repaint(sel); ui(); };
+$('seeall').onchange = e => { for (const s of stickers) { s.clear = e.target.checked; repaint(s); } ui(); };
+$('color').oninput = () => { sel.color = $('color').value; repaint(sel); bench(); }; $('name').oninput = () => { sel.name = $('name').value || 'Sticker'; ui(); };
+// grow or shrink the whole outline; past the mask edge it simply gets trimmed
+$('area').oninput = () => { if (!sel) return; const k = $('area').value / (sel.area || 100); sel.area = +$('area').value; sel.outline = sel.outline.map(p => p.map(v => v * k)); held = { i: 0 }; bench(); held = null; $('areao').textContent = `${sel.area}%`; };
+$('area').onchange = () => { if (sel) { reflow(sel); ui(); } };
+$('reset').onclick = () => { sel.area = 100; sel.outline = sel.base.map(p => [...p]); reflow(sel); ui(); };
+$('del').onclick = () => { view.drop(sel.id); stickers.splice(stickers.indexOf(sel), 1); sel = stickers[0]; go('parts'); ui(); view.draw(); };
+$('move').onclick = () => startPlace('move');
+$('mirror').onclick = () => {
+  const { o, d } = sel.ray, m = make(sel.name + ' copy', sel.color, [-o[0], o[1], o[2]], [-d[0], d[1], d[2]], mirrorPts(sel.outline)), a = sel.art;
+  if (a) m.art = { ...a, x: -a.x, rot: -a.rot }; // placement is mirrored, the image itself is not, so text stays readable
+  m.clear = sel.clear; m.trim = sel.trim; m.margin = sel.margin; stickers.push(m); reflow(m); sel = m; ui(); view.yaw = -view.yaw; view.draw();
+};
+
+/* full mask tools */
+$('fstick').onchange = e => full.setStick(e.target.checked);
+$('files').onchange = e => { full.add([...e.target.files], fullPanel); e.target.value = ''; };
+$('fcover').onclick = () => full.cover(); $('fflip').onclick = () => { full.sel.flip = !full.sel.flip; full.update(); }; $('fmirror').onclick = () => full.mirror(); $('fdel').onclick = () => full.remove();
+$('fup').onclick = () => full.move(1); $('fdown').onclick = () => full.move(-1); $('fmove').onclick = () => startPlace('layer');
+for (const [id, k] of [['fsize', 'w'], ['frot', 'rot']]) { $(id).oninput = () => { full.sel[k] = +$(id).value; full.soon(); }; $(id).onchange = () => full.update(); }
+$('ftrim').onchange = e => { full.trim = e.target.checked; full.update(); };
+$('fmargin').oninput = () => { full.margin = +$('fmargin').value; $('fmargino').textContent = `${full.margin} mm`; clearTimeout(full.mt); full.mt = setTimeout(() => full.update(), 60); };
+$('fsee').onchange = e => { full.clear = e.target.checked; full.update(); };
+$('fcolor').oninput = () => { full.color = $('fcolor').value; full.repaint(true); bench(); }; $('fcolor').onchange = () => full.update();
+$('fseams').onchange = e => { full.seams = e.target.checked; bench(); touch(); };
+addEventListener('keydown', e => { if (mode === 'full' && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) full.key(e); });
+
+/* 3D */
+function startPlace(mode) { placing = mode; $('gl').classList.add('place'); say(mode === 'add' ? 'Click the mask where the new sticker goes. Esc cancels.' : `Click the new spot for ${mode === 'layer' ? full.sel.name : sel.name}. Esc cancels.`); }
+function endPlace() { placing = null; $('gl').classList.remove('place'); help(); }
+addEventListener('keydown', e => { if (e.key === 'Escape' && placing) endPlace(); });
+function click(x, y) {
+  const r = view.ray(x, y), hit = raycast(mask, r.o, r.d);
+  if (placing) { if (!hit) return say('That missed the mask. Click on the shell. Esc cancels.');
+    if (placing === 'layer') { [full.sel.x, full.sel.y] = full.spot(hit); endPlace(); return full.update(); }
+    if (placing === 'add') { sel = make(`Sticker ${stickers.length + 1}`, '#0b4da2', r.o, r.d, oval(25, 25)); stickers.push(sel); } else sel.ray = r; endPlace(); reflow(sel); return open(sel); }
+  if (!hit) return;
+  if (mode === 'full') { full.sel = full.hit(full.spot(hit)) || null; if (screen === 'type') go('sheet'); return ui(); }
+  for (const s of [...stickers].reverse()) { if (!s.on || !s.flat) continue; s.local ??= new Map(Array.from(s.flat.verts, (v, i) => [v, i]));
+    const v = [0, 1, 2].map(k => s.local.get(mask.idx[hit.face * 3 + k])); if (v.includes(undefined)) continue;
+    const q = [0, 1].map(a => v.reduce((t, i, k) => t + s.flat.uv[i * 2 + a] * hit.bary[k], 0)); if (inside(sample(s.outline), ...q)) return open(s); }
+}
+const gl = $('gl'); let g = null;
+const under = e => { const r = gl.getBoundingClientRect(), a = view.ray(e.clientX - r.left, e.clientY - r.top); return raycast(mask, a.o, a.d); };
+const grabbing = e => { if (mode !== 'full' || placing || !full?.sel?.stick) return false; const h = under(e); return !!h && full.grab(h); };
+gl.onpointerdown = e => { face.id = null; g = { x: e.clientX, y: e.clientY, m: 0, art: grabbing(e) }; gl.setPointerCapture(e.pointerId); };
+gl.onpointermove = e => { if (!g) { if (mode === 'full' && !placing) gl.style.cursor = grabbing(e) ? 'move' : ''; return; } const dx = e.clientX - g.x, dy = e.clientY - g.y; g.m += Math.abs(dx) + Math.abs(dy); g.x = e.clientX; g.y = e.clientY; if (g.m < 5) return; if (g.art) { const h = under(e); if (h) full.pull(h); return; } view.yaw -= dx * .008; view.pitch = Math.max(-.6, Math.min(1.4, view.pitch + dy * .008)); view.draw(); };
+gl.onpointerup = e => { if (g && g.m < 5) { const r = gl.getBoundingClientRect(); click(e.clientX - r.left, e.clientY - r.top); } else if (g?.art) full.update(); g = null; };
+gl.addEventListener('wheel', e => { e.preventDefault(); view.dist = Math.max(320, Math.min(1200, view.dist * Math.exp(e.deltaY * .001))); view.draw(); }, { passive: false });
+$('heat').firstElementChild.onchange = e => { view.heat = e.target.checked; say(view.heat ? 'Blue lies flat. Yellow is about 5% stretch, red 12% or more.' : HELPS[screen]); view.draw(); };
+
+/* output */
+const save = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3e4); };
+const ready = () => stickers.filter(prints), label = 'Traced mask, size not measured';
+const pdf = () => mode === 'full' ? full.print(p => makePDF(p, label)) : makePDF(ready(), label), svg = () => mode === 'full' ? full.trim ? full.print(makeSVG) : full.svg() : makeSVG(ready());
+$('pdf').onclick = async () => save(await pdf(), mode === 'full' && !full.trim ? 'full-mask-panels.pdf' : 'mask-stickers.pdf'); $('svg').onclick = async () => save(await svg(), mode === 'full' && !full.trim ? 'full-mask-design.svg' : 'mask-stickers.svg');
+for (const b of document.querySelectorAll('[data-m]')) b.onclick = () => setMode(b.dataset.m);
+for (const e of document.querySelectorAll('.sil')) e.setAttribute('d', silhouette());
+$('back').onclick = back; $('add').onclick = () => startPlace('add');
+
+/* saving: every change lands in the browser's own storage a moment later */
+let live = false, timer = 0, last = '', blank = '';
+const status = (t, bad) => { $('saved').textContent = t; $('saved').classList.toggle('bad', !!bad); };
+function snapshot() {
+  const pics = new Map(), pic = img => { const { key, blob } = tag(img); pics.set(key, blob); return key; }, f = full || stash;
+  const list = stickers.map(({ name, color, clear, trim, margin, ray, outline, base, on, area, art }) => ({ name, color, clear: clear || undefined, trim: trim || undefined, margin, ray: { o: [...ray.o], d: [...ray.d] }, outline, base, on, area, art: art && { ...art, img: pic(art.img) } }));
+  const design = { stickers: list, full: f && { color: f.color, clear: f.clear || undefined, trim: f.trim || undefined, margin: f.margin === MARGIN ? undefined : f.margin, seams: f.seams, layers: f.layers.map(({ id, geo, img, ...l }) => ({ ...l, img: pic(img) })) } };
+  return { design: JSON.stringify(design), text: JSON.stringify({ v: 1, at: screen === 'type' ? 'type' : mode, ...design }), pics };
+}
+const isBlank = d => d === blank || d === blank.replace('"full":null', '"full":{"color":"#ffffff","seams":true,"layers":[]}');
+function touch() { if (!live) return; clearTimeout(timer); timer = setTimeout(keep, 300); }
+async function keep() {
+  clearTimeout(timer); if (!live) return; const s = snapshot(); $('fresh').hidden = isBlank(s.design); if (s.text === last) return; const before = last; last = s.text;
+  try { await write(s.text, s.pics); if (last === s.text) status(isBlank(s.design) ? '' : 'Saved'); } catch (e) { if (last === s.text) last = before; status(e?.name === 'QuotaExceededError' ? 'Not saved: storage is full' : 'Not saved', true); }
+}
+addEventListener('visibilitychange', () => { if (document.hidden) keep(); }); addEventListener('pagehide', keep);
+$('fresh').onclick = async () => { // two clicks, because it cannot be undone
+  const b = $('fresh'); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Click again to delete the whole design'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Start over'; }, 4000); return; }
+  live = false; clearTimeout(timer); try { await wipe(); location.reload(); } catch { live = true; status('Could not delete the design', true); }
+};
+async function start() {
+  blank = snapshot().design; let got = null, ok = true;
+  try { got = await read(); } catch (e) { console.warn('No saved design:', e); ok = false; }
+  if (got) { const { stickers: list, full: f } = got.data; stickers.splice(0, stickers.length, ...list.map(s => ({ ...s, id: nid++ }))); stash = f && { ...f, layers: f.layers.map(l => ({ ...l, id: Math.random() })) }; }
+  sel = stickers[0]; go('type'); help(); loadMask(); if (got && got.data.at !== 'type') await setMode(got.data.at);
+  if (!ok) return status('This window can’t save designs', true);
+  const s = snapshot(); live = true; last = got && !got.missing ? s.text : ''; $('fresh').hidden = isBlank(s.design);
+  if (got?.missing) status(`${got.missing} saved image${got.missing > 1 ? 's' : ''} could not be opened`, true); else { if (got && !isBlank(s.design)) status('Saved'); touch(); }
+}
+
+try { view = new View(gl); start().catch(e => { say(e.message); throw e; }); } catch (e) { say(e.message); throw e; }
+window.crease = { stickers, load, pdf, svg, setMode, get full() { return full; }, select: i => open(stickers[i], true), back, view };
+
+Object.assign(M.app, {  });
+})();
+</script></body></html>

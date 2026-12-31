@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>Flattening checks</title><pre id="o">running</pre>
+<script type="module">
+import { flatten, raycast } from './flatten.js'; import { buildMask } from './masks.js';
+const L = [], log = s => { L.push(s); o.textContent = L.join('\n'); };
+const sheet = (f, w, h, n) => { const pos = [], idx = []; for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) pos.push(...f((i / n - .5) * w, (j / n - .5) * h));
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const a = i * (n + 1) + j, b = a + n + 1; idx.push(a, b, b + 1, a, b + 1, a + 1); } return { pos: new Float32Array(pos), idx: new Uint32Array(idx) }; };
+const circle = r => Array.from({ length: 48 }, (_, i) => [r * Math.cos(i / 48 * 6.28319), r * Math.sin(i / 48 * 6.28319)]);
+const R = 110;
+const cyl = sheet((u, v) => [R * Math.sin(u / R), v, R * Math.cos(u / R)], 260, 260, 90);
+const c = flatten(cyl, raycast(cyl, [1, 1, 400], [0, 0, -1]), circle(70));
+let e = 0; c.verts.forEach((v, i) => { const u = R * Math.atan2(cyl.pos[v * 3], cyl.pos[v * 3 + 2]) - R * Math.asin(1 / R), y = cyl.pos[v * 3 + 1] - 1; e = Math.max(e, Math.hypot(c.uv[i * 2] - u, c.uv[i * 2 + 1] + y)); });
+log(`${e < .3 && c.stretch < .003 ? 'PASS' : 'FAIL'} cylinder (must unroll exactly): max position error ${e.toFixed(3)} mm, stretch ${(c.stretch * 100).toFixed(2)}%`);
+for (const r of [20, 40, 70]) { const s = sheet((u, v) => { const q = Math.hypot(u, v), a = q / R, k = q ? Math.sin(a) / q : 1 / R; return [R * u * k, R * v * k, R * Math.cos(a)]; }, 240, 240, 90);
+  const f = flatten(s, raycast(s, [.5, .5, 400], [0, 0, -1]), circle(r)); log(`${f.flips ? 'FAIL' : 'PASS'} sphere R110, sticker radius ${r}: stretch ${(f.stretch * 100).toFixed(1)}%, folded triangles ${f.flips}`); }
+{ const t = performance.now(), m = buildMask(); let bad = 0; for (const v of m.pos) if (!isFinite(v)) bad++; log(`${bad ? 'FAIL' : 'PASS'} mask: ${m.idx.length / 3} triangles, ${bad} bad, ${(performance.now() - t).toFixed(0)} ms`); }
+log('done');
+</script>

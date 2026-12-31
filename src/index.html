@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Crease: goalie mask stickers</title>
+<meta name="description" content="Design goalie mask stickers in 3D and print them flat at real size."><meta name="theme-color" content="#eaeff3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%22-480%20-546%20960%20960%22%3E%3Crect%20x%3D%22-480%22%20y%3D%22-546%22%20width%3D%22960%22%20height%3D%22960%22%20rx%3D%22220%22%20fill%3D%22%230b4da2%22/%3E%3Cpath%20fill%3D%22%23fff%22%20fill-rule%3D%22evenodd%22%20d%3D%22M0%20-357L69%20-352L129%20-335L189%20-302L239%20-255L274%20-200L289%20-150L291%20-115L299%20-105L320%20-92L323%20-55L317%2010L304%2068L293%2091L262%20105L218%20121L172%20143L122%20178L72%20209L39%20220L0%20225L-39%20220L-72%20209L-122%20178L-172%20143L-218%20121L-262%20105L-293%2091L-304%2068L-317%2010L-323%20-55L-320%20-92L-299%20-105L-291%20-115L-289%20-150L-274%20-200L-239%20-255L-189%20-302L-129%20-335L-69%20-352ZM0%20-77L89%20-75L127%20-69L138%20-53L133%20-20L123%2010L109%2033L74%2055L34%2075L0%2085L-34%2075L-74%2055L-109%2033L-123%2010L-133%20-20L-138%20-53L-127%20-69L-89%20-75Z%22/%3E%3C/svg%3E"><link rel="apple-touch-icon" href="icon.png">
+<style>
+/* Material Design 3 roles, seeded from rink blue (primary) and goal-line red (tertiary) */
+:root{--primary:#0b4da2;--on-primary:#fff;--primary-c:#d7e3ff;--on-primary-c:#001b3f;--secondary-c:#d9e4ee;--on-secondary-c:#101d28;--tertiary:#b3132b;--tertiary-c:#ffdad9;--error:#ba1a1a;
+--surface:#f7fafc;--sc-low:#f0f4f7;--sc:#eaeff3;--sc-high:#e3e9ee;--on-surface:#171c20;--on-var:#42494f;--outline:#72787e;--outline-var:#c2c8ce;--stage:#e7eff1;
+--num:"DIN Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;--ease:cubic-bezier(.2,0,0,1)}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{height:100%;margin:0}
+body{font:14px/20px "Avenir Next",Avenir,Roboto,"Segoe UI",sans-serif;color:var(--on-surface);background:var(--sc);display:grid;grid-template:64px minmax(0,1fr)/minmax(0,1.2fr) minmax(360px,1fr);gap:0 16px;padding:0 16px 16px;overflow:hidden}
+button,input{font:inherit;color:inherit}.i{width:24px;height:24px;fill:currentColor;flex:none}
+:focus-visible{outline:3px solid var(--tertiary);outline-offset:2px}
+header{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:0 4px 0 8px}h1{font:400 34px/1 var(--num);margin:6px auto 0 0}
+#saved{color:var(--on-var);font-size:13px;line-height:16px;padding:0 8px;text-align:right}#saved.bad{color:var(--error)}
+/* buttons: filled, tonal, outlined, text */
+.btn{position:relative;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:0;border-radius:20px;background:none;color:var(--primary);font-weight:600;white-space:nowrap;cursor:pointer;overflow:hidden}
+.btn .i{width:18px;height:18px}.btn::after,.pick::after,.card::after,.icon::after{content:"";position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none}
+.btn:hover::after,.pick:hover::after,.card:hover::after,.icon:hover::after{opacity:.08}.btn:active::after,.pick:active::after,.card:active::after,.icon:active::after{opacity:.14}
+.filled{background:var(--primary);color:var(--on-primary);padding:0 24px 0 18px}.tonal{background:var(--secondary-c);color:var(--on-secondary-c)}.outlined{border:1px solid var(--outline)}.danger{color:var(--error)}
+.btn:disabled{background:none;color:rgba(23,28,32,.38);cursor:default;pointer-events:none}.filled:disabled,.tonal:disabled{background:rgba(23,28,32,.1)}
+.icon{position:relative;width:48px;height:48px;border:0;border-radius:50%;background:none;display:grid;place-items:center;cursor:pointer;flex:none}
+/* panes */
+#stage,#side{border-radius:28px;overflow:hidden;min-width:0;min-height:0}
+#stage{position:relative;background:var(--stage)}#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}#gl.place{cursor:crosshair}
+.foot{position:absolute;left:16px;right:16px;bottom:16px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;flex-wrap:wrap;pointer-events:none}#say{margin:0;color:var(--on-var);padding:6px 4px;max-width:44ch}
+.chip{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border:1px solid var(--outline-var);border-radius:8px;background:var(--surface);cursor:pointer;margin-left:auto}.chip:has(:checked){background:var(--secondary-c);border-color:transparent}
+#side{background:var(--surface);display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:4px;padding:12px 20px 12px 12px;min-height:76px}[data-screen=type] .bar{padding-left:24px}.bar>div{min-width:0;flex:1}
+#over{display:block;color:var(--on-var);font-size:12px;line-height:16px}#over:empty{display:none}
+#title,#name{font:400 30px/1.05 var(--num);margin:0;padding:4px 0 0;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#name{border:0;border-bottom:1px solid transparent;background:none;border-radius:0}#name:hover{border-color:var(--outline-var)}#name:focus{outline:0;border-bottom:2px solid var(--primary)}
+.scroll{overflow:auto;flex:1;min-height:0;padding:0 16px 16px}
+/* step 1: cards */
+.cards{display:grid;gap:12px;align-content:start}
+.card{position:relative;display:grid;grid-template-columns:132px 1fr 24px;gap:20px;align-items:center;text-align:left;padding:20px;border:0;border-radius:20px;background:var(--sc);cursor:pointer}
+.card svg:first-child{width:100%;height:auto}.card strong{display:block;font:400 26px/1.1 var(--num)}.card span span{color:var(--on-var)}
+.tip{margin:4px 8px;color:var(--on-var);max-width:60ch}
+/* step 2: lists */
+.list{list-style:none;margin:0;padding:0;display:grid;gap:4px}.list li{display:flex;align-items:center;gap:8px;background:var(--sc-low);border-radius:6px;padding-left:16px}.list li:first-child{border-radius:20px 20px 6px 6px}.list li:last-child{border-radius:6px 6px 20px 20px}.list li:only-child{border-radius:20px}
+.pick{position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:16px;min-height:72px;padding:8px 16px 8px 8px;border:0;border-radius:inherit;background:none;text-align:left;cursor:pointer}.pick>.i{color:var(--on-var)}
+.pic{width:56px;height:56px;object-fit:contain;flex:none;border-radius:8px}img.pic{background:#a9b8c1}.txt{flex:1;min-width:0;font-size:16px;line-height:24px;overflow-wrap:anywhere}
+.txt small,#fit{display:flex;align-items:center;gap:6px;font-size:13px;line-height:18px;color:var(--on-var)}.txt small::before,#fit::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+input[type=checkbox]{appearance:none;width:18px;height:18px;margin:0;border:2px solid var(--on-var);border-radius:3px;flex:none;cursor:pointer;position:relative}input[type=checkbox]:checked{border-color:var(--primary);background:var(--primary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M9 16.2 4.8 12l-1.6 1.6L9 19.4 21 7.4 19.6 6z'/%3E%3C/svg%3E") center/16px}
+li>input[type=checkbox]::after{content:"";position:absolute;inset:-13px}
+.under{padding:12px 16px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+/* step 3: sheet + controls */
+.facts{display:flex;gap:4px 16px;align-items:center;flex-wrap:wrap;padding:0 24px 12px}#dims{font:400 20px/18px var(--num);padding-top:3px}
+#flatwrap{position:relative;flex:1;min-height:160px;margin:0 16px;border-radius:16px;overflow:hidden;background:var(--sc-low)}#flat{position:absolute;inset:0;width:100%;height:100%;touch-action:none}#flatwrap.drop{outline:3px dashed var(--primary);outline-offset:-6px}
+.tools{padding:12px 24px 16px;display:grid;gap:8px;align-content:start;flex:none}.fixed{height:330px;overflow:auto}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.low{margin:0 -12px}.low .btn{padding:0 12px}
+.note{margin:0;color:var(--error)}.note:empty{display:none}#empty{color:var(--on-var)}
+.sl{display:grid;grid-template-columns:52px 1fr 60px;gap:12px;align-items:center}output{font:400 18px/1 var(--num);text-align:right;padding-top:3px}
+input[type=range]{appearance:none;width:100%;height:36px;margin:0;background:none;cursor:pointer;--x:calc(2px + var(--p,0)*(100% - 4px))}
+input[type=range]::-webkit-slider-runnable-track{height:16px;border-radius:8px;background:linear-gradient(90deg,var(--primary) calc(var(--x) - 8px),transparent 0 calc(var(--x) + 8px),var(--secondary-c) 0)}
+input[type=range]::-moz-range-track{height:16px;border-radius:8px;background:linear-gradient(90deg,var(--primary) calc(var(--x) - 8px),transparent 0 calc(var(--x) + 8px),var(--secondary-c) 0)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:4px;height:32px;margin-top:-8px;border-radius:2px;background:var(--primary)}input[type=range]::-moz-range-thumb{width:4px;height:32px;border:0;border-radius:2px;background:var(--primary)}
+input[type=range]:disabled{opacity:.38;filter:grayscale(1);cursor:default}
+.sw{display:flex;align-items:center;gap:16px;cursor:pointer;font-size:16px;line-height:22px}.sw span{flex:1}.sw small{display:block;font-size:13px;line-height:18px;color:var(--on-var)}
+.sw input[type=checkbox]{width:52px;height:32px;border-radius:16px;border:2px solid var(--outline);background:var(--sc-high)}.sw input::before{content:"";position:absolute;left:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--outline);transition:.2s var(--ease)}.sw input[type=checkbox]:checked{background:var(--primary);border-color:var(--primary)}.sw input:checked::before{left:22px;top:2px;width:24px;height:24px;background:#fff}
+.base{display:inline-flex;align-items:center;gap:8px;margin-left:auto;cursor:pointer}input[type=color]:disabled{opacity:.3;cursor:default}input[type=color]{appearance:none;width:40px;height:40px;padding:0;border:0;background:none;cursor:pointer}input[type=color]::-webkit-color-swatch-wrapper{padding:4px}input[type=color]::-webkit-color-swatch{border:1px solid var(--outline);border-radius:50%}
+.file{position:absolute;opacity:0;pointer-events:none}.file:focus-visible+label{outline:3px solid var(--tertiary);outline-offset:2px}
+@media(max-width:720px){body{display:block;overflow:auto;padding:0 8px 8px}header{height:64px;position:relative}h1{margin-top:0}header .btn{padding:0 12px}header .filled .i{display:none}#saved{position:absolute;left:8px;bottom:0;padding:0;font-size:12px}#stage{height:44vh;margin-bottom:8px}#side{min-height:calc(56vh - 80px)}#flatwrap{flex:none;height:44vh}.fixed{height:auto}.card{grid-template-columns:96px 1fr 24px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body data-screen="type">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20z"/></symbol><symbol id="next" viewBox="0 0 24 24"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></symbol>
+<symbol id="i-add" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7zM5 18v2h14v-2z"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/></symbol></svg>
+<header><h1>Crease</h1><span id="saved" role="status"></span><button class="btn" id="svg">Save SVG</button><button class="btn filled" id="pdf"><svg class="i"><use href="#i-save"/></svg>Save print PDF</button></header>
+<main id="stage"><canvas id="gl" aria-label="3D mask. Drag to turn, scroll to zoom, click a part to open it."></canvas><div class="foot"><p id="say" aria-live="polite"></p><label class="chip" id="heat" data-on="parts detail"><input type="checkbox"> Show stretch</label></div></main>
+<section id="side" aria-label="Sticker setup">
+<div class="bar"><button class="icon" id="back" aria-label="Back" data-on="parts detail sheet image"><svg class="i"><use href="#i-back"/></svg></button><div><span id="over"></span><h2 id="title" data-on="type parts sheet image"></h2><input id="name" aria-label="Sticker name" maxlength="28" data-on="detail"></div></div>
+
+<div class="scroll cards" data-on="type">
+<button class="card" data-m="panels"><svg viewBox="-330 -365 660 600" aria-hidden="true"><path class="sil" fill="#0b4da2" fill-rule="evenodd"/><path d="M-160-330-70-75M160-330 70-75M-105-170Q0-140 105-170M-325-100Q-200-130-130-70M325-100Q200-130 130-70M-95 40-90 215M95 40 90 215" fill="none" stroke="#eaeff3" stroke-width="16"/></svg><span><strong>Separate panels</strong><span>One image per part. Print only the parts you want.</span></span><svg class="i"><use href="#next"/></svg></button>
+<button class="card" data-m="full"><svg viewBox="-330 -365 660 600" aria-hidden="true"><path class="sil" fill="#b3132b" fill-rule="evenodd"/></svg><span><strong>Full mask</strong><span>One design across the whole mask, made of as many images as you like.</span></span><svg class="i"><use href="#next"/></svg></button><button class="btn danger" id="fresh" hidden style="justify-self:start">Start over</button><p class="tip">This is a test mask, not a measured one. Try your stickers on paper, but don’t cut vinyl from it yet. Your images and designs stay in this browser.</p></div>
+
+<div class="scroll" data-on="parts"><ul class="list" id="parts"></ul></div>
+<div class="under" data-on="parts"><button class="btn tonal" id="add"><svg class="i"><use href="#i-add"/></svg>Add sticker</button><label class="chip"><input type="checkbox" id="trimall"> Cut around artwork</label><label class="chip" style="margin:0"><input type="checkbox" id="seeall"> Transparent base</label></div>
+
+<div class="facts" data-on="detail"><span id="dims"></span><span id="fit"></span></div>
+<div id="flatwrap" data-on="detail sheet image"><canvas id="flat" aria-label="Flat sticker. Drag the artwork, scroll to resize it, drag the handles to change it."></canvas></div>
+
+<div class="tools" data-on="detail"><p id="warn" class="note" aria-live="polite"></p>
+<div class="row"><input class="file" type="file" id="file" accept="image/png,image/jpeg,image/svg+xml,image/webp"><label class="btn filled" for="file"><svg class="i"><use href="#i-up"/></svg>Upload image</label><button class="btn tonal" id="fill">Fill sticker</button><div class="base"><label class="chip"><input type="checkbox" id="see"> Transparent</label><label class="base">Base <input type="color" id="color"></label></div></div>
+<label class="sw"><span>Cut around artwork<small>The cut line follows the image, not the whole part.</small></span><input type="checkbox" id="trim" role="switch"></label>
+<div><div class="sl" id="marginrow" hidden><label for="margin">Margin</label><input type="range" id="margin" min="0" max="10" step="0.5"><output id="margino"></output></div><div class="sl"><label for="area">Sticker</label><input type="range" id="area" min="30" max="300" step="1"><output id="areao"></output></div>
+<div class="sl"><label for="size">Image</label><input type="range" id="size" min="5" max="500" step="1"><output id="sizeo"></output></div>
+<div class="sl"><label for="rot">Rotate</label><input type="range" id="rot" min="-180" max="180" step="1"><output id="roto"></output></div></div>
+<div class="row low"><button class="btn" id="flip">Flip image</button><button class="btn" id="clear">Remove image</button><button class="btn" id="move">Move on mask</button><button class="btn" id="mirror">Copy to other side</button><button class="btn" id="reset">Reset cut line</button><button class="btn danger" id="del">Delete sticker</button></div></div>
+
+<div class="tools fixed" data-on="sheet"><div class="row"><input class="file" type="file" id="files" multiple accept="image/png,image/jpeg,image/svg+xml,image/webp"><label class="btn filled" for="files"><svg class="i"><use href="#i-add"/></svg>Add images</label><label class="chip" style="margin:0"><input type="checkbox" id="fseams" checked> Print seams</label><div class="base"><label class="chip"><input type="checkbox" id="fsee"> Transparent</label><label class="base">Base <input type="color" id="fcolor"></label></div></div><label class="sw"><span>Cut around artwork<small>Each image becomes its own sticker. Red lines show the cuts.</small></span><input type="checkbox" id="ftrim" role="switch"></label><div class="sl" id="fmarginrow" hidden><label for="fmargin">Margin</label><input type="range" id="fmargin" min="0" max="10" step="0.5"><output id="fmargino"></output></div><p id="empty" class="note" aria-live="polite"></p><ul class="list" id="layers"></ul></div>
+
+<div class="tools fixed" data-on="image"><label class="sw"><span>True on mask<small id="fnote" aria-live="polite"></small></span><input type="checkbox" id="fstick" role="switch"></label><p id="fwarn" class="note" aria-live="polite"></p>
+<div class="row"><button class="btn tonal" id="fmove">Place on mask</button><button class="btn tonal" id="fcover">Cover mask</button></div>
+<div><div class="sl"><label for="fsize">Image</label><input type="range" id="fsize" min="5" max="1500" step="1"><output id="fsizeo"></output></div>
+<div class="sl"><label for="frot">Rotate</label><input type="range" id="frot" min="-180" max="180" step="1"><output id="froto"></output></div></div>
+<div class="row low"><button class="btn" id="fflip">Flip</button><button class="btn" id="fmirror">Copy to other side</button><button class="btn" id="fup">Bring forward</button><button class="btn" id="fdown">Send back</button><button class="btn danger" id="fdel">Delete image</button></div></div>
+</section>
+<script type="module" src="app.js"></script></body></html>
